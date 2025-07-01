@@ -13,7 +13,19 @@
 	- Weight ID
 	- Gate Control
 ## Modularization
-main -> mode -> task -> base module -> physical module
+main -> mode *no trust* -> state -> task -> base module -> physical module
+Main Function 
+
+Running mode - 2 mins (Scheduler 1)
+Motors:
+collecting motors
+driving motors 
+
+Sensor:
+Internal sensor 
+External Sensor 
+
+Final Countdown - 30s (Scheduler 2)
 
 ## Files
 

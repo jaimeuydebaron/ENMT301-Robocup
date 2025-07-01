@@ -11,8 +11,9 @@
 #define MIN_SPEED_CAP 1           //Set the minimum speed value that can be written to the motors
 #define MAX_SPEED_CAP 1           //Set the maximum speed value that can be written to the motors
 
-void check_speed_limits(/*parameters*/);
-void set_motor(/*parameters*/);
+void check_speed_limits(/*Parameter*/);
+void set_drive_motor(/*Parameter*/);
+void set_collecting_motor(/*Parameter*/);
 
 
 #endif /* MOTORS_H_ */

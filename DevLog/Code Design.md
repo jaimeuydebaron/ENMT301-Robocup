@@ -12,9 +12,11 @@
 2. Weight Collecting/Dropping
 	- Weight ID
 	- Gate Control
-## Modularisation
+## Modularization
 main -> mode -> task -> base module -> physical module
 
-[[Wall Following]]
+## Files
 
+
+[[Wall Following]]
 [[Photomapping]]

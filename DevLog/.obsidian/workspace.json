@@ -53,7 +53,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "",
+                "query": "tag:#Files",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -74,7 +74,8 @@
               "title": "Bookmarks"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "horizontal",
@@ -170,13 +171,13 @@
   },
   "active": "bc8781963370b9d6",
   "lastOpenFiles": [
+    "Modification Log.md",
+    "CAD.md",
     "ROBOCUP Research.md",
     "Code Design.md",
     "Todo List.md",
     "Drawings.md",
-    "Modification Log.md",
     "Hardware Design.md",
-    "CAD.md",
     "3D Models.md",
     "2025-07-01.md",
     "Wall Following.md",

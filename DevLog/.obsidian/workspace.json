@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Modification Log.md",
+                "file": "Code Design.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Modification Log"
+              "title": "Code Design"
             }
           }
         ]
@@ -170,8 +170,8 @@
   },
   "active": "bc8781963370b9d6",
   "lastOpenFiles": [
-    "Hardware Design.md",
     "Modification Log.md",
+    "Hardware Design.md",
     "Code Design.md",
     "3D Models.md",
     "Navigation.md",

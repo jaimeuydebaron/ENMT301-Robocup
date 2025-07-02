@@ -7,10 +7,10 @@ void check_speed_limits(/*parameters*/) {
 }
 
 
-void set_drive_motor(int left_speed, int right_speed) {
+void set_drive_motor(/*parameters*/) {
 
   
 }
 
-void set_collector_motor(int speed) {
+void set_collector_motor(/*parameters*/) {
 }

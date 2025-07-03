@@ -1,0 +1,95 @@
+#include "VL53Module.h"
+
+obstacle_info_t obstacleInfo = {false, false};
+
+// Constants
+static const byte SX1509_ADDRESS = 0x3F;
+static const uint8_t sensorCount = 2;
+static const uint8_t VL53L0X_ADDRESS_START = 0x30;
+static const uint8_t VL53L1X_ADDRESS_START = 0x35;
+
+// Variables
+uint8_t xshutPinsL0[8] = {1, 6};
+uint8_t xshutPinsL1[8] = {0, 7};
+
+SX1509 io;
+VL53L0X sensorsL0[sensorCount];
+VL53L1X sensorsL1[sensorCount];
+
+
+void VL53ModuleInit() {
+  Serial.begin(115200);
+  io.begin(SX1509_ADDRESS);
+
+  Wire.begin();
+  Wire.setClock(400000);
+
+  // Reset sensors
+  for (uint8_t i = 0; i < sensorCount; i++) {
+    io.pinMode(xshutPinsL0[i], OUTPUT);
+    io.digitalWrite(xshutPinsL0[i], LOW);
+    io.pinMode(xshutPinsL1[i], OUTPUT);
+    io.digitalWrite(xshutPinsL1[i], LOW);
+  }
+
+  // Init VL53L0X sensors
+  for (uint8_t i = 0; i < sensorCount; i++) {
+    io.digitalWrite(xshutPinsL0[i], HIGH);
+    delay(10);
+
+    sensorsL0[i].setTimeout(500);
+    if (!sensorsL0[i].init()) {
+      Serial.print("Failed to detect sensor L0 ");
+      Serial.println(i);
+      while (1);
+    }
+    sensorsL0[i].setAddress(VL53L0X_ADDRESS_START + i);
+    sensorsL0[i].startContinuous(50);
+  }
+
+  // Init VL53L1X sensors
+  for (uint8_t i = 0; i < sensorCount; i++) {
+    io.digitalWrite(xshutPinsL1[i], HIGH);
+    delay(10);
+
+    sensorsL1[i].setTimeout(500);
+    if (!sensorsL1[i].init()) {
+      Serial.print("Failed to detect sensor L1 ");
+      Serial.println(i);
+      while (1);
+    }
+    sensorsL1[i].setAddress(VL53L1X_ADDRESS_START + i);
+    sensorsL1[i].startContinuous(50);
+  }
+}
+
+void setObstacleInfo(bool left, bool right) {
+  obstacleInfo.obstacleLeft = left;
+  obstacleInfo.obstacleRight = right;
+}
+
+obstacle_info_t getObstacleInfo() {
+  return obstacleInfo;
+}
+
+void VL53ModuleUpdate() {
+  int rightSensor = sensorsL1[0].readRangeContinuousMillimeters();
+  int rightMidSensor = sensorsL0[0].readRangeContinuousMillimeters();
+  int leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
+  int leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
+
+  Serial.print("TRUE RIGHT: ");
+  Serial.print(rightSensor);
+  Serial.print("TRUE RIGHT MID: ");
+  Serial.print(rightMidSensor);
+  Serial.print("TRUE LEFT MID: ");
+  Serial.print(leftMidSensor);
+  Serial.print("TRUE LEFT: ");
+  Serial.println(leftSensor);
+
+  bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
+  bool obstacleLeft = (leftSensor > 300) || (leftMidSensor < 300);
+  setObstacleInfo(obstacleLeft, obstacleRight);
+
+  Serial.println();
+}

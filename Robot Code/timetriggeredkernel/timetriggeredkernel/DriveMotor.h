@@ -1,12 +1,12 @@
-#include "Servo.h"
+// DriveMotor.h
 
-class DriveMotorModule {
-public:
-  DriveMotorModule();
+#ifndef DRIVEMOTOR_H
+#define DRIVEMOTOR_H
 
-  void update(int rightSensor, int rightMidSensor, int leftSensor, int leftMidSensor);
+// Initializes the drive motor system
+void driveMotorInit();
 
-private:
+// Sets the speed of the drive motor
+void driveMotorUpdate();
 
-  Servo myservoA, myservoB;
-};
+#endif // DRIVEMOTOR_H

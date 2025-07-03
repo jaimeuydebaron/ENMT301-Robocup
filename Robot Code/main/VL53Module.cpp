@@ -74,24 +74,18 @@ void VL53Module::update() {
 
   // variables in mm
 
-  bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
-  bool obstacleLeft = (leftSensor > 300) || (leftMidSensor < 300);
+  bool obstacleRight = (rightSensor < 300 && rightSensor > 100 ) || (rightMidSensor < 300 && rightMidSensor > 100);
+  bool obstacleLeft = (leftSensor < 300 && leftSensor > 100) || (leftMidSensor < 300 && leftMidSensor > 100);
 
-  if (!obstacleRight && !obstacleLeft) {
+  if (obstacleRight && !obstacleLeft) {
    
     myservoA.writeMicroseconds(1050);  
-    myservoB.writeMicroseconds(1050); 
+    myservoB.writeMicroseconds(1950); 
 
   } else if (obstacleLeft && !obstacleRight) {
    
     myservoA.writeMicroseconds(1950);  
     myservoB.writeMicroseconds(1050);  
-  }
-  else if (obstacleRight && !obstacleLeft) {
-   
-    myservoA.writeMicroseconds(1050);  
-    myservoB.writeMicroseconds(1950); 
-
 
   } else if (obstacleLeft && obstacleRight) {
 
@@ -100,8 +94,8 @@ void VL53Module::update() {
 
   } else {
  
-    myservoA.writeMicroseconds(0);
-    myservoB.writeMicroseconds(0);
+    myservoA.writeMicroseconds(1050);
+    myservoB.writeMicroseconds(1050);
   }
 
   Serial.println();

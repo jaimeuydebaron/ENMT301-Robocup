@@ -1,11 +1,10 @@
 #include "VL53Module.h"
+#include "DriveMotor.h"
 
 VL53Module::VL53Module() {}
+DriveMotorModule driveMotor;
 
 void VL53Module::begin() {
-  myservoA.attach(0);  // Right wheel
-  myservoB.attach(1);  // Left wheel
-
   Serial.begin(115200);
   io.begin(SX1509_ADDRESS);
 
@@ -66,43 +65,37 @@ void VL53Module::update() {
   Serial.print("TRUE LEFT: ");
   Serial.println(leftSensor);
 
-  //bool obstacleRight = (rightSensor < 300 && rightSensor > 100);
-  //bool obstacleLeft = (leftSensor < 300 && leftSensor > 100);
+  driveMotor.update(rightSensor, rightMidSensor, leftSensor, leftMidSensor);
 
-  //servo value of 1050 is forward 
-  //servo value of 1950 is backwards
+  // bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
+  // bool obstacleLeft = (leftSensor > 300) || (leftMidSensor < 300);
 
-  // variables in mm
-
-  bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
-  bool obstacleLeft = (leftSensor > 300) || (leftMidSensor < 300);
-
-  if (!obstacleRight && !obstacleLeft) {
+  // if (!obstacleRight && !obstacleLeft) {
    
-    myservoA.writeMicroseconds(1050);  
-    myservoB.writeMicroseconds(1050); 
+  //   myservoA.writeMicroseconds(1050);  
+  //   myservoB.writeMicroseconds(1050); 
 
-  } else if (obstacleLeft && !obstacleRight) {
+  // } else if (obstacleLeft && !obstacleRight) {
    
-    myservoA.writeMicroseconds(1950);  
-    myservoB.writeMicroseconds(1050);  
-  }
-  else if (obstacleRight && !obstacleLeft) {
+  //   myservoA.writeMicroseconds(1950);  
+  //   myservoB.writeMicroseconds(1050);  
+  // }
+  // else if (obstacleRight && !obstacleLeft) {
    
-    myservoA.writeMicroseconds(1050);  
-    myservoB.writeMicroseconds(1950); 
+  //   myservoA.writeMicroseconds(1050);  
+  //   myservoB.writeMicroseconds(1950); 
 
 
-  } else if (obstacleLeft && obstacleRight) {
+  // } else if (obstacleLeft && obstacleRight) {
 
-    myservoA.writeMicroseconds(1950); 
-    myservoB.writeMicroseconds(1950);  
+  //   myservoA.writeMicroseconds(1950); 
+  //   myservoB.writeMicroseconds(1950);  
 
-  } else {
+  // } else {
  
-    myservoA.writeMicroseconds(0);
-    myservoB.writeMicroseconds(0);
-  }
+  //   myservoA.writeMicroseconds(0);
+  //   myservoB.writeMicroseconds(0);
+  // }
 
   Serial.println();
 }

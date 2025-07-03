@@ -4,7 +4,11 @@
 VL53Module::VL53Module() {}
 DriveMotorModule driveMotor;
 
+Servo myservoA, myservoB;
+
 void VL53Module::begin() {
+  myservoA.attach(0);  // Right wheel
+  myservoB.attach(1);  // Left wheel
   Serial.begin(115200);
   io.begin(SX1509_ADDRESS);
 
@@ -65,37 +69,37 @@ void VL53Module::update() {
   Serial.print("TRUE LEFT: ");
   Serial.println(leftSensor);
 
-  driveMotor.update(rightSensor, rightMidSensor, leftSensor, leftMidSensor);
+  // driveMotor.update(rightSensor, rightMidSensor, leftSensor, leftMidSensor);
 
-  // bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
-  // bool obstacleLeft = (leftSensor > 300) || (leftMidSensor < 300);
+  bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
+  bool obstacleLeft = (leftSensor > 300) || (leftMidSensor < 300);
 
-  // if (!obstacleRight && !obstacleLeft) {
+  if (!obstacleRight && !obstacleLeft) {
    
-  //   myservoA.writeMicroseconds(1050);  
-  //   myservoB.writeMicroseconds(1050); 
+    myservoA.writeMicroseconds(1050);  
+    myservoB.writeMicroseconds(1050); 
 
-  // } else if (obstacleLeft && !obstacleRight) {
+  } else if (obstacleLeft && !obstacleRight) {
    
-  //   myservoA.writeMicroseconds(1950);  
-  //   myservoB.writeMicroseconds(1050);  
-  // }
-  // else if (obstacleRight && !obstacleLeft) {
+    myservoA.writeMicroseconds(1950);  
+    myservoB.writeMicroseconds(1050);  
+  }
+  else if (obstacleRight && !obstacleLeft) {
    
-  //   myservoA.writeMicroseconds(1050);  
-  //   myservoB.writeMicroseconds(1950); 
+    myservoA.writeMicroseconds(1050);  
+    myservoB.writeMicroseconds(1950); 
 
 
-  // } else if (obstacleLeft && obstacleRight) {
+  } else if (obstacleLeft && obstacleRight) {
 
-  //   myservoA.writeMicroseconds(1950); 
-  //   myservoB.writeMicroseconds(1950);  
+    myservoA.writeMicroseconds(1950); 
+    myservoB.writeMicroseconds(1950);  
 
-  // } else {
+  } else {
  
-  //   myservoA.writeMicroseconds(0);
-  //   myservoB.writeMicroseconds(0);
-  // }
+    myservoA.writeMicroseconds(0);
+    myservoB.writeMicroseconds(0);
+  }
 
   Serial.println();
 }

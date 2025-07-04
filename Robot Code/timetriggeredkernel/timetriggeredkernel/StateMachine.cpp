@@ -4,6 +4,7 @@
 
 // Private includes
 #include "DriveMotor.h" // Include the DriveMotor header if needed for driving logic
+#include "CollectionServo.h" // Include the CollectionServo header for collection logic
 
 system_state_t currentState = STATE_INITIAL_WAIT; // Initialize the current state
 
@@ -20,7 +21,8 @@ void stateMachineExecute() {
             driveMotorUpdate();
             break;
         case STATE_WEIGHT_DETECTED:
-
+            // If the weight is detected, collect the item
+            collectionServoCollect();
             break;
         case STATE_WEIGHT_COLLECTED:
 

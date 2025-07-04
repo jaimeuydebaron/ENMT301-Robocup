@@ -33,6 +33,3 @@ void driveMotorUpdate() {
     myservoB.writeMicroseconds(0);
   }
 }
-
-  // bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
-  // bool obstacleLeft = (leftSensor > 300) || (leftMidSensor < 300);

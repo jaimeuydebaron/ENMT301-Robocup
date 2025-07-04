@@ -6,6 +6,7 @@
 
 #include "VL53Module.h"
 #include "DriveMotor.h"
+#include "CollectionServo.h"
 
 
 // Declare tick definitions
@@ -36,6 +37,7 @@ void setup() {
   // Initialize modules
   VL53ModuleInit();
   driveMotorInit();
+  collectionServoInit();
 }
 
 void loop() {

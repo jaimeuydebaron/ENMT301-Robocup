@@ -1,9 +1,9 @@
-// A time triggered kernel based on the StepCounter kernel
+// A time triggered kernel 
 
 // Includes
 #include <Arduino.h>
-#include "StateMachine.h"
 
+#include "StateMachine.h"
 #include "VL53Module.h"
 #include "DriveMotor.h"
 #include "CollectionServo.h"
@@ -33,7 +33,7 @@ void setup() {
   // Set next run times
   stateMachineNextRun = currentTick + STATE_MACHINE_PERIOD_TICKS;
   checkDriveSensorsNextRun = currentTick + DRIVE_SENSORS_PERIOD_TICKS;
-
+ 
   // Initialize modules
   VL53ModuleInit();
   driveMotorInit();
@@ -42,19 +42,13 @@ void setup() {
 
 void loop() {
   // Get the current tick
-  unsigned long currentTick = getTick();
+  unsigned long currentTick = getTick(); bn
 
   // Update the VL53 sensors and drive motor based on the current tick
   if (currentTick > checkDriveSensorsNextRun) {
     VL53ModuleUpdate();
     checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;
   }
-
-
-
-
-
-
   
   // Execute the state machine logic at the defined frequency
   if (currentTick > stateMachineNextRun) {

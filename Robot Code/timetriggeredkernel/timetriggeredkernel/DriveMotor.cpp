@@ -4,6 +4,11 @@
 
 Servo myservoA, myservoB;
 
+#define FULL_SPEED_FORWARD 1050
+#define FULL_SPEED_BACKWARD 1950
+#define HALF_SPEED_FORWARD 1275
+#define HALF_SPEED_BACKWARD 1725
+
 void driveMotorInit() {
   myservoA.attach(0);  // Right wheel
   myservoB.attach(1);  // Left wheel
@@ -17,17 +22,17 @@ void driveMotorUpdate() {
   bool obstacleLeft = obstacleInfo.obstacleLeft;
 
   if (!obstacleRight && !obstacleLeft) {
-    myservoA.writeMicroseconds(1050);  
-    myservoB.writeMicroseconds(1050); 
+    myservoA.writeMicroseconds(FULL_SPEED_FORWARD);  
+    myservoB.writeMicroseconds(FULL_SPEED_FORWARD); 
   } else if (obstacleLeft && !obstacleRight) {
-    myservoA.writeMicroseconds(1950);  
-    myservoB.writeMicroseconds(1050);  
+    myservoA.writeMicroseconds(FULL_SPEED_BACKWARD);  
+    myservoB.writeMicroseconds(FULL_SPEED_FORWARD);  
   } else if (obstacleRight && !obstacleLeft) {
-    myservoA.writeMicroseconds(1050);  
-    myservoB.writeMicroseconds(1950); 
+    myservoA.writeMicroseconds(FULL_SPEED_FORWARD);  
+    myservoB.writeMicroseconds(FULL_SPEED_BACKWARD); 
   } else if (obstacleLeft && obstacleRight) {
-    myservoA.writeMicroseconds(1950); 
-    myservoB.writeMicroseconds(1950);  
+    myservoA.writeMicroseconds(FULL_SPEED_BACKWARD); 
+    myservoB.writeMicroseconds(FULL_SPEED_BACKWARD);  
   } else {
     myservoA.writeMicroseconds(0);
     myservoB.writeMicroseconds(0);

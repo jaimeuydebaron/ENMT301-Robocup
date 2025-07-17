@@ -1,37 +1,44 @@
-// A state machine implementation for a time-triggered kernel
-
 #include "StateMachine.h"
 
 // Private includes
-#include "DriveMotor.h" // Include the DriveMotor header if needed for driving logic
-#include "CollectionServo.h" // Include the CollectionServo header for collection logic
+#include "DriveMotor.h"
+#include "CollectionServo.h"
 
-system_state_t currentState = STATE_INITIAL_WAIT; // Initialize the current state
+system_state_t currentState = STATE_INITIAL_WAIT;
+
+void handleWeightDetectionAndCollection() {
+  stopMotors();                 // Stop the motors
+  delay(200);                  // Brief pause before collecting
+  collectionServoCollect();    // Collect the item
+  delay(500);                  // Wait for collection to complete
+  collectionServoReset();      // Reset servo to default position
+}
 
 void stateMachineExecute() {
+  switch (currentState) {
+    case STATE_INITIAL_WAIT:
+      delay(1000);
+      currentState = STATE_DRIVE;
+      break;
 
+    case STATE_DRIVE:
+      handleObstacleNavigation();  
+      break;
 
-    switch (currentState) {
-        case STATE_INITIAL_WAIT:
-            delay(1000); // Wait for 1 second before starting drive
-            currentState = STATE_DRIVE;
-            break;
-        case STATE_DRIVE:
+    case STATE_WEIGHT_DETECTED:
+      handleWeightDetectionAndCollection();
+      currentState = STATE_WEIGHT_COLLECTED;
+      break;
 
-            driveMotorUpdate();
-            break;
-        case STATE_WEIGHT_DETECTED:
-            // If the weight is detected, collect the item
-            collectionServoCollect();
-            break;
-        case STATE_WEIGHT_COLLECTED:
+    case STATE_WEIGHT_COLLECTED:
+      //what to do woth weight
+      break;
 
-            break;
-        case STATE_WEIGHT_DEPOSIT:
+    case STATE_WEIGHT_DEPOSIT:
+      //not the weight we need
+      break;
 
-            break;
-        default:
-
-            break;
-    }
-}  
+    default:
+      break;
+  }
+}

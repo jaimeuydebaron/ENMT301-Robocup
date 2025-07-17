@@ -15,16 +15,18 @@
 #define STATE_MACHINE_FREQUENCY_HZ 10
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
 
-#define STATE_MACHINE_PERIOD_TICKS (STATE_MACHINE_FREQUENCY_HZ/TICK_FREQUENCY_HZ)
-#define DRIVE_SENSORS_PERIOD_TICKS (DRIVE_SENSORS_FREQUENCY_HZ/TICK_FREQUENCY_HZ)
+//#define STATE_MACHINE_PERIOD_TICKS (STATE_MACHINE_FREQUENCY_HZ/TICK_FREQUENCY_HZ)
+//#define DRIVE_SENSORS_PERIOD_TICKS (DRIVE_SENSORS_FREQUENCY_HZ/TICK_FREQUENCY_HZ)
+
+#define STATE_MACHINE_PERIOD_TICKS (1000 / STATE_MACHINE_FREQUENCY_HZ)
+#define DRIVE_SENSORS_PERIOD_TICKS (1000 / DRIVE_SENSORS_FREQUENCY_HZ)
+
+#define getTick millis
+
 
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
 
-long getTick() {
-  unsigned long currentTick = millis(); // Gets the current tick of the board since it first began running
-  return currentTick;
-}
 
 void setup() {
   // Set initial tick
@@ -42,7 +44,7 @@ void setup() {
 
 void loop() {
   // Get the current tick
-  unsigned long currentTick = getTick(); bn
+  unsigned long currentTick = getTick(); 
 
   // Update the VL53 sensors and drive motor based on the current tick
   if (currentTick > checkDriveSensorsNextRun) {

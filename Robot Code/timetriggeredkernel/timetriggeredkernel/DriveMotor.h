@@ -7,6 +7,7 @@
 void driveMotorInit();
 
 // Sets the speed of the drive motor
-void driveMotorUpdate();
+void handleObstacleNavigation();
+void stopMotors()
 
 #endif // DRIVEMOTOR_H

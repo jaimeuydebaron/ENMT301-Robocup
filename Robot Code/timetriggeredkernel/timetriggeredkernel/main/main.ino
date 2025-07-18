@@ -3,10 +3,11 @@
 // Includes
 #include <Arduino.h>
 
+
 #include "StateMachine.h"
 #include "VL53Module.h"
 #include "DriveMotor.h"
-#include "CollectionServo.h"
+//#include "CollectionServo.h"
 
 
 // Declare tick definitions
@@ -15,11 +16,8 @@
 #define STATE_MACHINE_FREQUENCY_HZ 10
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
 
-//#define STATE_MACHINE_PERIOD_TICKS (STATE_MACHINE_FREQUENCY_HZ/TICK_FREQUENCY_HZ)
-//#define DRIVE_SENSORS_PERIOD_TICKS (DRIVE_SENSORS_FREQUENCY_HZ/TICK_FREQUENCY_HZ)
-
-#define STATE_MACHINE_PERIOD_TICKS (1000 / STATE_MACHINE_FREQUENCY_HZ)
-#define DRIVE_SENSORS_PERIOD_TICKS (1000 / DRIVE_SENSORS_FREQUENCY_HZ)
+#define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
+#define DRIVE_SENSORS_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 
 #define getTick millis
 
@@ -39,7 +37,7 @@ void setup() {
   // Initialize modules
   VL53ModuleInit();
   driveMotorInit();
-  collectionServoInit();
+// collectionServoInit();
 }
 
 void loop() {

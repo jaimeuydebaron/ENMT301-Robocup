@@ -1,6 +1,7 @@
 #include "StateMachine.h"
 
 // Private includes
+#include "Navigation.h"
 #include "DriveMotor.h"
 #include "CollectionServo.h"
 

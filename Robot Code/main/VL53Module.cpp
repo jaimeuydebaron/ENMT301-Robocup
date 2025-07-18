@@ -78,17 +78,17 @@ void VL53ModuleUpdate() {
   int leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
   int leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
 
-  Serial.print("TRUE RIGHT: ");
+  Serial.print("\nTRUE RIGHT: ");
   Serial.print(rightSensor);
-  Serial.print("TRUE RIGHT MID: ");
+  Serial.print("\nTRUE RIGHT MID: ");
   Serial.print(rightMidSensor);
-  Serial.print("TRUE LEFT MID: ");
+  Serial.print("\nTRUE LEFT MID: ");
   Serial.print(leftMidSensor);
-  Serial.print("TRUE LEFT: ");
+  Serial.print("\nTRUE LEFT: ");
   Serial.println(leftSensor);
 
   bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
-  bool obstacleLeft = (leftSensor > 300) || (leftMidSensor < 300);
+  bool obstacleLeft = (leftSensor < 300) || (leftMidSensor < 300);
   setObstacleInfo(obstacleLeft, obstacleRight);
 
   Serial.println();

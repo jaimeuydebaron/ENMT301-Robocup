@@ -14,5 +14,6 @@ typedef enum {
 
 // Function to execute the state machine logic, should be implemented elsewhere
 void stateMachineExecute();
+void handleWeightDetectionAndCollection();
 
 #endif

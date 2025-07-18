@@ -3,11 +3,17 @@
 // Includes
 #include <Arduino.h>
 
+#include <Wire.h>
+#include <VL53L0X.h>
+#include <VL53L1X.h>
+#include <SparkFunSX1509.h>
+#include <Servo.h>
+
+
 #include "StateMachine.h"
 #include "VL53Module.h"
 #include "DriveMotor.h"
-#include "CollectionServo.h"
-
+//#include "CollectionServo.h"
 
 // Declare tick definitions
 #define TICK_FREQUENCY_HZ 1000
@@ -15,16 +21,15 @@
 #define STATE_MACHINE_FREQUENCY_HZ 10
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
 
-#define STATE_MACHINE_PERIOD_TICKS (STATE_MACHINE_FREQUENCY_HZ/TICK_FREQUENCY_HZ)
-#define DRIVE_SENSORS_PERIOD_TICKS (DRIVE_SENSORS_FREQUENCY_HZ/TICK_FREQUENCY_HZ)
+#define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
+#define DRIVE_SENSORS_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
+
+#define getTick millis
+
 
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
 
-long getTick() {
-  unsigned long currentTick = millis(); // Gets the current tick of the board since it first began running
-  return currentTick;
-}
 
 void setup() {
   // Set initial tick
@@ -37,13 +42,12 @@ void setup() {
   // Initialize modules
   VL53ModuleInit();
   driveMotorInit();
-  collectionServoInit();
+// collectionServoInit();
 }
 
 void loop() {
   // Get the current tick
-  unsigned long currentTick = getTick(); bn
-
+  unsigned long currentTick = getTick(); 
   // Update the VL53 sensors and drive motor based on the current tick
   if (currentTick > checkDriveSensorsNextRun) {
     VL53ModuleUpdate();
@@ -55,6 +59,5 @@ void loop() {
     stateMachineExecute();
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
-
   delay(1); // Small delay to prevent busy-waiting, adjust as necessary
 }

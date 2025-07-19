@@ -1,4 +1,5 @@
 #include <Servo.h>
+#include "collection_servo.h"
 
 Servo collectionServo;
 

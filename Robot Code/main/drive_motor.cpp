@@ -1,4 +1,4 @@
-#include "VL53Module.h"
+#include "sensor.h"
 #include <Servo.h>
 
 Servo rightMotor, leftMotor;
@@ -33,14 +33,14 @@ void turnLeft() {
   leftMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
 }
 
-void driveFrontLeft() {
-  rightMotor.writeMicroseconds(HALF_SPEED_CLK_WISE);
-  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
-}
-
-void driveFrontRight() {
+void driveForwardLeft() {
   rightMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
   leftMotor.writeMicroseconds(HALF_SPEED_ANTCLK_WISE);
+}
+
+void driveForwardRight() {
+  rightMotor.writeMicroseconds(HALF_SPEED_CLK_WISE);
+  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
 }
 
 void stopMotors() {

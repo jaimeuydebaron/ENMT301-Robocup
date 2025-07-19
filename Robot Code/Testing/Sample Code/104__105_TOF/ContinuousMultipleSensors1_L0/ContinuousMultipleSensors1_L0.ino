@@ -14,7 +14,7 @@ well.
 #include <SparkFunSX1509.h>
 
 const byte SX1509_ADDRESS = 0x3F;
-#define VL53L0X_ADDRESS_START 0x30
+#define VL53L0X_ADDRESS_START 0x30;
 
 
 // The number of sensors in your system.

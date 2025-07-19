@@ -1,5 +1,3 @@
-// A time triggered kernel 
-
 // Includes
 #include <Arduino.h>
 
@@ -9,11 +7,11 @@
 #include <SparkFunSX1509.h>
 #include <Servo.h>
 
-
-#include "StateMachine.h"
-#include "VL53Module.h"
-#include "DriveMotor.h"
-//#include "CollectionServo.h"
+#include "robot_state.h"
+#include "sensor.h"
+#include "drive_motor.h"
+#include "task_navigation.h"
+#include "led.h"
 
 // Declare tick definitions
 #define TICK_FREQUENCY_HZ 1000
@@ -26,10 +24,8 @@
 
 #define getTick millis
 
-
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
-
 
 void setup() {
   // Set initial tick
@@ -40,8 +36,10 @@ void setup() {
   checkDriveSensorsNextRun = currentTick + DRIVE_SENSORS_PERIOD_TICKS;
  
   // Initialize modules
+  initLED();
   VL53ModuleInit();
   driveMotorInit();
+  initLED();
 // collectionServoInit();
 }
 
@@ -51,6 +49,7 @@ void loop() {
   // Update the VL53 sensors and drive motor based on the current tick
   if (currentTick > checkDriveSensorsNextRun) {
     VL53ModuleUpdate();
+    setLEDs();
     checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;
   }
   

@@ -1,5 +1,5 @@
 #include <Servo.h>
-#include "GateServo.h"
+#include "gate_servo.h"
 
 // Servo //gate servo;
 

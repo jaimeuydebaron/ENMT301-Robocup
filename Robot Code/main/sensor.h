@@ -1,5 +1,5 @@
-#ifndef VL53MODULE_H
-#define VL53MODULE_H
+#ifndef SENSOR_H
+#define SENSOR_H
 
 #include <Wire.h>
 #include <VL53L0X.h>
@@ -9,13 +9,18 @@
 
 typedef struct {
     bool obstacleLeft;
+    bool obstacleMidLeft;
+    bool obstacleMidRight;
     bool obstacleRight;
 } obstacle_info_t;
 
+extern obstacle_info_t obstacleInfo;
 // Function declarations
 void setObstacleInfo(bool left, bool right);
+
 obstacle_info_t getObstacleInfo();
+
 void VL53ModuleInit();
 void VL53ModuleUpdate();
 
-#endif
+#endif // SENSOR_H

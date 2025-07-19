@@ -1,6 +1,6 @@
 // Header file for the state machine implementation
-#ifndef STATEMACHINE_H
-#define STATEMACHINE_H
+#ifndef ROBOT_STATE_H
+#define ROBOT_STATE_H
 #include <Arduino.h>
 
 // Define the system states as an enum

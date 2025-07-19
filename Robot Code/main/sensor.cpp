@@ -1,4 +1,4 @@
-#include "VL53Module.h"
+#include "sensor.h"
 
 obstacle_info_t obstacleInfo = {false, false};
 
@@ -87,9 +87,18 @@ void VL53ModuleUpdate() {
   Serial.print("\nTRUE LEFT: ");
   Serial.println(leftSensor);
 
-  bool obstacleRight = (rightSensor < 300) || (rightMidSensor < 300);
-  bool obstacleLeft = (leftSensor < 300) || (leftMidSensor < 300);
-  setObstacleInfo(obstacleLeft, obstacleRight);
+  obstacleInfo.obstacleRight = (rightSensor < 300);
+  obstacleInfo.obstacleMidRight = (rightMidSensor < 300);
+  obstacleInfo.obstacleMidLeft = (leftMidSensor < 300);
+  obstacleInfo.obstacleLeft = (leftSensor < 300);
 
+  Serial.print("\nOBSTICALE_RIGHT: ");
+  Serial.print(obstacleInfo.obstacleRight);
+  Serial.print("\nOBSTICALE_MID_RIGHT: ");
+  Serial.print(obstacleInfo.obstacleMidRight);
+  Serial.print("\nOBSTICALE_MID_LEFT: ");
+  Serial.print(obstacleInfo.obstacleMidLeft);
+  Serial.print("\nOBSTICALE_LEFT: ");
+  Serial.print(obstacleInfo.obstacleLeft);
   Serial.println();
 }

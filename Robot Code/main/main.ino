@@ -49,7 +49,6 @@ void loop() {
   // Update the VL53 sensors and drive motor based on the current tick
   if (currentTick > checkDriveSensorsNextRun) {
     VL53ModuleUpdate();
-    setLEDs();
     checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;
   }
   

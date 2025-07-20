@@ -1,4 +1,5 @@
 #include "task_navigation.h"
+#include "led.h"
 #include "drive_motor.h"
 #include "sensor.h"
 #include "led.h"
@@ -11,6 +12,8 @@ void updateObstacleState() {
     bool obstacleRight = obstacleInfo.obstacleRight;
     bool obstacleMidLeft = obstacleInfo.obstacleMidLeft;
     bool obstacleMidRight = obstacleInfo.obstacleMidRight;
+    
+    resetLED();
 
     if (!obstacleMidLeft && !obstacleMidRight) {
         if (!obstacleLeft && !obstacleRight) {
@@ -46,22 +49,27 @@ void handleObstacleNavigation() {
         case STATE_FORWARD:
             driveForward();
             Serial.print("\n DRIVE: FORWARD");
+            setGreen();
             break;
         case STATE_FORWARD_LEFT:
             driveForwardLeft();
             Serial.print("\n DRIVE: FRONT LEFT");
+            setYellow();
             break;
         case STATE_FORWARD_RIGHT:
             driveForwardRight();
             Serial.print("\n DRIVE: FRONT RIGHT");
+            setYellow();
             break;
         case STATE_TURN_LEFT:
             turnLeft();
             Serial.print("\n DRIVE: LEFT");
+            setRed();
             break;
         case STATE_TURN_RIGHT:
             turnRight();
             Serial.print("\n DRIVE: RIGHT");
+            setRed();
             break;
         case STATE_REVERSE:
             driveBackward();

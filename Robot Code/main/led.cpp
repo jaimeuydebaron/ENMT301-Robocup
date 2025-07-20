@@ -2,12 +2,13 @@
 #include <Wire.h>
 #include "task_navigation.h"
 #include "led.h"
+#include "config.h"
 
-const uint LED_RED = 100;
-const uint LED_YELLOW = 100;
-const uint LED_GREEN = 100;
+const uint LED_RED = 33;
+const uint LED_YELLOW = 32;
+const uint LED_GREEN = 31;
 
-void initLED() {
+void initLED() {    
     pinMode(LED_RED, OUTPUT);
     pinMode(LED_YELLOW, OUTPUT);
     pinMode(LED_GREEN, OUTPUT);
@@ -18,8 +19,8 @@ void initLED() {
 
 void setLEDs() {
     // Turn all LEDs off first
-    digitalWrite(LED_RED, HIGH);
-    digitalWrite(LED_YELLOW, HIGH);
+    digitalWrite(LED_RED, LOW);
+    digitalWrite(LED_YELLOW, LOW);
     digitalWrite(LED_GREEN, HIGH);
 }
 

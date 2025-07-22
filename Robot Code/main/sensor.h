@@ -20,6 +20,8 @@ void setObstacleInfo(bool left, bool right);
 
 obstacle_info_t getObstacleInfo();
 
+int getWeightSensor();
+
 void VL53ModuleInit();
 void VL53ModuleUpdate();
 

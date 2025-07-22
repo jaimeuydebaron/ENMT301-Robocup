@@ -2,7 +2,7 @@
 #include <Servo.h>
 
 Servo rightMotor, leftMotor;
-#define FULL_SPEED_ANTCLK_WISE 1050
+#define FULL_SPEED_ANTCLK_WISE 1200
 #define FULL_SPEED_CLK_WISE 1950
 
 #define HALF_SPEED_ANTCLK_WISE 1275

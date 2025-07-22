@@ -1,7 +1,15 @@
 // Header file for the state machine implementation
+#define     XSTATE_INITIAL_WAIT 0
+#define     XSTATE_DRIVE 1
+#define     XSTATE_WEIGHT_DETECTED 2
+#define     XSTATE_WEIGHT_COLLECTED 3
+#define     XSTATE_WEIGHT_DEPOSIT 4
+
 #ifndef ROBOT_STATE_H
 #define ROBOT_STATE_H
 #include <Arduino.h>
+
+
 
 // Define the system states as an enum
 typedef enum {

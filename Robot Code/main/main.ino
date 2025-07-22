@@ -12,6 +12,10 @@
 #include "drive_motor.h"
 #include "task_navigation.h"
 #include "led.h"
+#include "collection_servo.h"
+
+
+
 
 // Declare tick definitions
 #define TICK_FREQUENCY_HZ 1000
@@ -27,6 +31,8 @@
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
 
+
+
 void setup() {
   // Set initial tick
   unsigned long currentTick = getTick();
@@ -40,7 +46,7 @@ void setup() {
   VL53ModuleInit();
   driveMotorInit();
   initLED();
-// collectionServoInit();
+  collectionServoInit();
 }
 
 void loop() {
@@ -58,4 +64,8 @@ void loop() {
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
   delay(1); // Small delay to prevent busy-waiting, adjust as necessary
+
+
+
+  
 }

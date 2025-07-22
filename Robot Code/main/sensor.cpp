@@ -1,20 +1,22 @@
 #include "sensor.h"
 
 obstacle_info_t obstacleInfo = {false, false};
+int weightSensor;
 
 // Constants
 static const byte SX1509_ADDRESS = 0x3F;
-static const uint8_t sensorCount = 2;
+static const uint8_t sensorCountL0 = 4;
+static const uint8_t sensorCountL1 = 2;
 static const uint8_t VL53L0X_ADDRESS_START = 0x30;
 static const uint8_t VL53L1X_ADDRESS_START = 0x35;
 
 // Variables
-uint8_t xshutPinsL0[8] = {1, 6};
+uint8_t xshutPinsL0[8] = {1, 6, 5, 2};
 uint8_t xshutPinsL1[8] = {0, 7};
 
 SX1509 io;
-VL53L0X sensorsL0[sensorCount];
-VL53L1X sensorsL1[sensorCount];
+VL53L0X sensorsL0[sensorCountL0];
+VL53L1X sensorsL1[sensorCountL1];
 
 
 void VL53ModuleInit() {
@@ -25,7 +27,7 @@ void VL53ModuleInit() {
   Wire.setClock(400000);
 
   // Reset sensors
-  for (uint8_t i = 0; i < sensorCount; i++) {
+  for (uint8_t i = 0; i < sensorCountL0 + sensorCountL1; i++) {
     io.pinMode(xshutPinsL0[i], OUTPUT);
     io.digitalWrite(xshutPinsL0[i], LOW);
     io.pinMode(xshutPinsL1[i], OUTPUT);
@@ -33,7 +35,7 @@ void VL53ModuleInit() {
   }
 
   // Init VL53L0X sensors
-  for (uint8_t i = 0; i < sensorCount; i++) {
+  for (uint8_t i = 0; i < sensorCountL0; i++) {
     io.digitalWrite(xshutPinsL0[i], HIGH);
     delay(10);
 
@@ -48,7 +50,7 @@ void VL53ModuleInit() {
   }
 
   // Init VL53L1X sensors
-  for (uint8_t i = 0; i < sensorCount; i++) {
+  for (uint8_t i = 0; i < sensorCountL1; i++) {
     io.digitalWrite(xshutPinsL1[i], HIGH);
     delay(10);
 
@@ -72,33 +74,41 @@ obstacle_info_t getObstacleInfo() {
   return obstacleInfo;
 }
 
+int getWeightSensor() {
+  return weightSensor;
+}
+
 void VL53ModuleUpdate() {
   int rightSensor = sensorsL1[0].readRangeContinuousMillimeters();
   int rightMidSensor = sensorsL0[0].readRangeContinuousMillimeters();
   int leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
   int leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
 
-  Serial.print("\nTRUE RIGHT: ");
-  Serial.print(rightSensor);
-  Serial.print("\nTRUE RIGHT MID: ");
-  Serial.print(rightMidSensor);
-  Serial.print("\nTRUE LEFT MID: ");
-  Serial.print(leftMidSensor);
-  Serial.print("\nTRUE LEFT: ");
-  Serial.println(leftSensor);
+  weightSensor = sensorsL0[2].readRangeContinuousMillimeters();
+
+  // Serial.print("\nTRUE RIGHT: ");
+  // Serial.print(rightSensor);
+  // Serial.print("\nTRUE RIGHT MID: ");
+  // Serial.print(rightMidSensor);
+  // Serial.print("\nTRUE LEFT MID: ");
+  // Serial.print(leftMidSensor);
+  // Serial.print("\nTRUE LEFT: ");
+  // Serial.println(leftSensor);
 
   obstacleInfo.obstacleRight = (rightSensor < 300);
   obstacleInfo.obstacleMidRight = (rightMidSensor < 300);
   obstacleInfo.obstacleMidLeft = (leftMidSensor < 300);
   obstacleInfo.obstacleLeft = (leftSensor < 300);
 
-  Serial.print("\nOBSTICALE_RIGHT: ");
-  Serial.print(obstacleInfo.obstacleRight);
-  Serial.print("\nOBSTICALE_MID_RIGHT: ");
-  Serial.print(obstacleInfo.obstacleMidRight);
-  Serial.print("\nOBSTICALE_MID_LEFT: ");
-  Serial.print(obstacleInfo.obstacleMidLeft);
-  Serial.print("\nOBSTICALE_LEFT: ");
-  Serial.print(obstacleInfo.obstacleLeft);
-  Serial.println();
+  // Serial.print("\nOBSTICALE_RIGHT: ");
+  // Serial.print(obstacleInfo.obstacleRight);
+  // Serial.print("\nOBSTICALE_MID_RIGHT: ");
+  // Serial.print(obstacleInfo.obstacleMidRight);
+  // Serial.print("\nOBSTICALE_MID_LEFT: ");
+  // Serial.print(obstacleInfo.obstacleMidLeft);
+  // Serial.print("\nOBSTICALE_LEFT: ");
+  // Serial.print(obstacleInfo.obstacleLeft);
+  // Serial.println();
+  Serial.print("\n");
+  // Serial.print(weightSensor);
 }

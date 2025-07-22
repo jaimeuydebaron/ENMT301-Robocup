@@ -3,7 +3,8 @@
 // Private includes
 #include "task_navigation.h"
 #include "drive_motor.h"
-// #include "CollectionServo.h"
+#include "collection_servo.h"
+#include "sensor.h"
 
 system_state_t currentState = STATE_INITIAL_WAIT;
 
@@ -18,16 +19,23 @@ system_state_t currentState = STATE_INITIAL_WAIT;
 void stateMachineExecute() {
   switch (currentState) {
     case STATE_INITIAL_WAIT:
-      delay(1000);
+      Serial.print("START");
+      delay(3000);
+      
+      collectionServoReset();
       currentState = STATE_DRIVE;
       break;
 
     case STATE_DRIVE:
       handleObstacleNavigation();  
+      int weightSensor = getWeightSensor();
+      if (weightSensor < 100) {
+        currentState = STATE_WEIGHT_DETECTED;
+      }
       break;
 
     case STATE_WEIGHT_DETECTED:
-      // handleWeightDetectionAndCollection();
+      collectionServoCollect();
       currentState = STATE_WEIGHT_COLLECTED;
       break;
 

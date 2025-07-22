@@ -9,14 +9,6 @@
 
 system_state_t currentState = STATE_INITIAL_WAIT;
 
-// void handleWeightDetectionAndCollection() {
-//   stopMotors();                 // Stop the motors
-//   delay(200);                  // Brief pause before collecting
-//   collectionServoCollect();    // Collect the item
-//   delay(500);                  // Wait for collection to complete
-//   collectionServoReset();      // Reset servo to default position
-// }
-
 void stateMachineExecute() {
   switch (currentState) {
     case STATE_INITIAL_WAIT: {
@@ -25,23 +17,22 @@ void stateMachineExecute() {
       
       collectionServoReset();
       currentState = STATE_DRIVE;
+      setG
       break;
     }
 
     case STATE_DRIVE: {
       handleObstacleNavigation();  
       int weightSensor = getWeightSensor();
+      Serial.print("\nWeight Sensor: ");
+      Serial.println(weightSensor);
       if (weightSensor < 100) {
         currentState = STATE_WEIGHT_DETECTED;
-        // collectionServoCollect();
-        // Serial.print("Collecting");
-        // setGreen();
-        
       }
-    }
       break;
+    }
 
-    case STATE_WEIGHT_DETECTED: {// Note, this never goes in
+    case STATE_WEIGHT_DETECTED: {
       Serial.print("Collected");
       collectionServoCollect();
       currentState = STATE_WEIGHT_COLLECTED;
@@ -58,12 +49,5 @@ void stateMachineExecute() {
 
     default:
       break;
-  }
-
-    // LED Debug
-  if (currentState == STATE_DRIVE) {
-    setRed(); // Turn off LED
-  } else if (currentState == STATE_WEIGHT_DETECTED) {
-    setYellow(); // Turn on LED
   }
 }

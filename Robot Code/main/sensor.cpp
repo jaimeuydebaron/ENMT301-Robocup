@@ -16,7 +16,7 @@ uint8_t xshutPinsL1[8] = {0, 7};
 
 SX1509 io;
 VL53L0X sensorsL0[sensorCountL0];
-VL53L1X sensorsL1[sensorCountL1];
+VL53L1X sensorsL1[sensorCountL1];      
 
 
 void VL53ModuleInit() {
@@ -86,29 +86,29 @@ void VL53ModuleUpdate() {
 
   weightSensor = sensorsL0[2].readRangeContinuousMillimeters();
 
-  // Serial.print("\nTRUE RIGHT: ");
-  // Serial.print(rightSensor);
-  // Serial.print("\nTRUE RIGHT MID: ");
-  // Serial.print(rightMidSensor);
-  // Serial.print("\nTRUE LEFT MID: ");
-  // Serial.print(leftMidSensor);
-  // Serial.print("\nTRUE LEFT: ");
-  // Serial.println(leftSensor);
+  Serial.print("\nTRUE RIGHT: ");
+  Serial.print(rightSensor);
+  Serial.print("\nTRUE RIGHT MID: ");
+  Serial.print(rightMidSensor);
+  Serial.print("\nTRUE LEFT MID: ");
+  Serial.print(leftMidSensor);
+  Serial.print("\nTRUE LEFT: ");
+  Serial.println(leftSensor);
 
   obstacleInfo.obstacleRight = (rightSensor < 300);
   obstacleInfo.obstacleMidRight = (rightMidSensor < 300);
   obstacleInfo.obstacleMidLeft = (leftMidSensor < 300);
   obstacleInfo.obstacleLeft = (leftSensor < 300);
 
-  // Serial.print("\nOBSTICALE_RIGHT: ");
-  // Serial.print(obstacleInfo.obstacleRight);
-  // Serial.print("\nOBSTICALE_MID_RIGHT: ");
-  // Serial.print(obstacleInfo.obstacleMidRight);
-  // Serial.print("\nOBSTICALE_MID_LEFT: ");
-  // Serial.print(obstacleInfo.obstacleMidLeft);
-  // Serial.print("\nOBSTICALE_LEFT: ");
-  // Serial.print(obstacleInfo.obstacleLeft);
-  // Serial.println();
+  Serial.print("\nOBSTICALE_RIGHT: ");
+  Serial.print(obstacleInfo.obstacleRight);
+  Serial.print("\nOBSTICALE_MID_RIGHT: ");
+  Serial.print(obstacleInfo.obstacleMidRight);
+  Serial.print("\nOBSTICALE_MID_LEFT: ");
+  Serial.print(obstacleInfo.obstacleMidLeft);
+  Serial.print("\nOBSTICALE_LEFT: ");
+  Serial.print(obstacleInfo.obstacleLeft);
+  Serial.println();
   Serial.print("\n");
   Serial.print(weightSensor);
 }

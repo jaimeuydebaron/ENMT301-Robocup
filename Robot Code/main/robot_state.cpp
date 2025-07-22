@@ -5,6 +5,7 @@
 #include "drive_motor.h"
 #include "collection_servo.h"
 #include "sensor.h"
+#include "led.h"
 
 system_state_t currentState = STATE_INITIAL_WAIT;
 
@@ -18,36 +19,51 @@ system_state_t currentState = STATE_INITIAL_WAIT;
 
 void stateMachineExecute() {
   switch (currentState) {
-    case STATE_INITIAL_WAIT:
+    case STATE_INITIAL_WAIT: {
       Serial.print("START");
       delay(3000);
       
       collectionServoReset();
       currentState = STATE_DRIVE;
       break;
+    }
 
-    case STATE_DRIVE:
+    case STATE_DRIVE: {
       handleObstacleNavigation();  
       int weightSensor = getWeightSensor();
       if (weightSensor < 100) {
         currentState = STATE_WEIGHT_DETECTED;
+        // collectionServoCollect();
+        // Serial.print("Collecting");
+        // setGreen();
+        
       }
+    }
       break;
 
-    case STATE_WEIGHT_DETECTED:
+    case STATE_WEIGHT_DETECTED: {// Note, this never goes in
+      Serial.print("Collected");
       collectionServoCollect();
       currentState = STATE_WEIGHT_COLLECTED;
       break;
+    }
 
-    case STATE_WEIGHT_COLLECTED:
-      //what to do woth weight
-      break;
+    // case STATE_WEIGHT_COLLECTED:
+    //   //what to do woth weight
+    //   break;
 
-    case STATE_WEIGHT_DEPOSIT:
-      //not the weight we need
-      break;
+    // case STATE_WEIGHT_DEPOSIT:
+    //   //not the weight we need
+    //   break;
 
     default:
       break;
+  }
+
+    // LED Debug
+  if (currentState == STATE_DRIVE) {
+    setRed(); // Turn off LED
+  } else if (currentState == STATE_WEIGHT_DETECTED) {
+    setYellow(); // Turn on LED
   }
 }

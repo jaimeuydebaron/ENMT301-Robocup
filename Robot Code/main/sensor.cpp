@@ -110,5 +110,5 @@ void VL53ModuleUpdate() {
   // Serial.print(obstacleInfo.obstacleLeft);
   // Serial.println();
   Serial.print("\n");
-  // Serial.print(weightSensor);
+  Serial.print(weightSensor);
 }

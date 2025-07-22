@@ -49,17 +49,17 @@ void handleObstacleNavigation() {
         case STATE_FORWARD:
             driveForward();
             // Serial.print("\n DRIVE: FORWARD");
-            setGreen();
+            // setGreen();
             break;
         case STATE_FORWARD_LEFT:
             driveForwardLeft();
             // Serial.print("\n DRIVE: FRONT LEFT");
-            setYellow();
+            // setYellow();
             break;
         case STATE_FORWARD_RIGHT:
             driveForwardRight();
             // Serial.print("\n DRIVE: FRONT RIGHT");
-            setYellow();
+            // setYellow();
             break;
         case STATE_TURN_LEFT:
             turnLeft();

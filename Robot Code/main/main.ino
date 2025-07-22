@@ -63,6 +63,10 @@ void loop() {
     stateMachineExecute();
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
+
+
+
+  
   delay(1); // Small delay to prevent busy-waiting, adjust as necessary
 
 

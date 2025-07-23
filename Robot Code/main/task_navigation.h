@@ -17,5 +17,5 @@ extern NavigationState currentDriveState;
 // Function declarations
 void updateObstacleState();
 void handleObstacleNavigation();
-
+void wallFollowing();
 #endif // TASK_NAVIGATION_H

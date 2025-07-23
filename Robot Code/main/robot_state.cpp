@@ -17,7 +17,6 @@ void stateMachineExecute() {
       
       collectionServoReset();
       currentState = STATE_DRIVE;
-      setG
       break;
     }
 
@@ -26,9 +25,10 @@ void stateMachineExecute() {
       int weightSensor = getWeightSensor();
       Serial.print("\nWeight Sensor: ");
       Serial.println(weightSensor);
-      if (weightSensor < 100) {
-        currentState = STATE_WEIGHT_DETECTED;
-      }
+      setGreen();
+      // if (weightSensor < 100) {
+      //   currentState = STATE_WEIGHT_DETECTED;
+      // }
       break;
     }
 
@@ -36,6 +36,7 @@ void stateMachineExecute() {
       Serial.print("Collected");
       collectionServoCollect();
       currentState = STATE_WEIGHT_COLLECTED;
+      setYellow();
       break;
     }
 

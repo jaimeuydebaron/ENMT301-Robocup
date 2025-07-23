@@ -10,16 +10,16 @@ Servo collectionServo;
 #define SERVO_COLLECT 1800 // Needs to be calibrated
 
 void collectionServoInit() {   
-    collectionServo.attach(8);
-    collectionServo.writeMicroseconds(SERVO_RESET);  // Set to reset position
+  collectionServo.attach(8);
+  collectionServo.writeMicroseconds(SERVO_RESET);  // Set to reset position
 }
 
 void collectionServoCollect() {
   setRed();                            
-  collectionServo.writeMicroseconds(SERVO_COLLECT);
+  // collectionServo.writeMicroseconds(SERVO_COLLECT);
                
 } 
 
 void collectionServoReset() {
-    collectionServo.writeMicroseconds(SERVO_RESET);  
+  collectionServo.writeMicroseconds(SERVO_RESET);  
 }

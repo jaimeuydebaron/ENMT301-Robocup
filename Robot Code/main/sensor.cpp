@@ -1,6 +1,7 @@
 #include "sensor.h"
 
-obstacle_info_t obstacleInfo = {false, false};
+obstacle_info_t obstacleInfo = {false, false, false, false};
+sensor_readings_t sensorReading = {0, 0, 0, 0};
 int weightSensor;
 
 // Constants
@@ -79,26 +80,26 @@ int getWeightSensor() {
 }
 
 void VL53ModuleUpdate() {
-  int rightSensor = sensorsL1[0].readRangeContinuousMillimeters();
-  int rightMidSensor = sensorsL0[0].readRangeContinuousMillimeters();
-  int leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
-  int leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
+  sensorReading.rightSensor = sensorsL1[0].readRangeContinuousMillimeters();
+  sensorReading.rightMidSensor = sensorsL0[0].readRangeContinuousMillimeters();
+  sensorReading.leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
+  sensorReading.leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
 
   weightSensor = sensorsL0[2].readRangeContinuousMillimeters();
 
   Serial.print("\nTRUE RIGHT: ");
-  Serial.print(rightSensor);
+  Serial.print(sensorReading.rightSensor);
   Serial.print("\nTRUE RIGHT MID: ");
-  Serial.print(rightMidSensor);
+  Serial.print(sensorReading.rightMidSensor);
   Serial.print("\nTRUE LEFT MID: ");
-  Serial.print(leftMidSensor);
+  Serial.print(sensorReading.leftMidSensor);
   Serial.print("\nTRUE LEFT: ");
-  Serial.println(leftSensor);
+  Serial.println(sensorReading.leftSensor);
 
-  obstacleInfo.obstacleRight = (rightSensor < 300);
-  obstacleInfo.obstacleMidRight = (rightMidSensor < 300);
-  obstacleInfo.obstacleMidLeft = (leftMidSensor < 300);
-  obstacleInfo.obstacleLeft = (leftSensor < 300);
+  obstacleInfo.obstacleRight = (sensorReading.rightSensor < 300);
+  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 300);
+  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 300);
+  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 300);
 
   Serial.print("\nOBSTICALE_RIGHT: ");
   Serial.print(obstacleInfo.obstacleRight);
@@ -108,7 +109,4 @@ void VL53ModuleUpdate() {
   Serial.print(obstacleInfo.obstacleMidLeft);
   Serial.print("\nOBSTICALE_LEFT: ");
   Serial.print(obstacleInfo.obstacleLeft);
-  Serial.println();
-  Serial.print("\n");
-  Serial.print(weightSensor);
 }

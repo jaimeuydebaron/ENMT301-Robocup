@@ -14,9 +14,6 @@
 #include "led.h"
 #include "collection_servo.h"
 
-
-
-
 // Declare tick definitions
 #define TICK_FREQUENCY_HZ 1000
 

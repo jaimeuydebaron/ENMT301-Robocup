@@ -96,17 +96,17 @@ void VL53ModuleUpdate() {
   Serial.print("\nTRUE LEFT: ");
   Serial.println(sensorReading.leftSensor);
 
-  obstacleInfo.obstacleRight = (sensorReading.rightSensor < 300);
-  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 300);
-  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 300);
-  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 300);
+  obstacleInfo.obstacleRight = (sensorReading.rightSensor < 400);
+  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 400);
+  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 400);
+  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 400);
 
-  Serial.print("\nOBSTICALE_RIGHT: ");
-  Serial.print(obstacleInfo.obstacleRight);
-  Serial.print("\nOBSTICALE_MID_RIGHT: ");
-  Serial.print(obstacleInfo.obstacleMidRight);
-  Serial.print("\nOBSTICALE_MID_LEFT: ");
-  Serial.print(obstacleInfo.obstacleMidLeft);
-  Serial.print("\nOBSTICALE_LEFT: ");
-  Serial.print(obstacleInfo.obstacleLeft);
+  // Serial.print("\nOBSTICALE_RIGHT: ");
+  // Serial.print(obstacleInfo.obstacleRight);
+  // Serial.print("\nOBSTICALE_MID_RIGHT: ");
+  // Serial.print(obstacleInfo.obstacleMidRight);
+  // Serial.print("\nOBSTICALE_MID_LEFT: ");
+  // Serial.print(obstacleInfo.obstacleMidLeft);
+  // Serial.print("\nOBSTICALE_LEFT: ");
+  // Serial.print(obstacleInfo.obstacleLeft);
 }

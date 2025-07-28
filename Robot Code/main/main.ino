@@ -13,8 +13,8 @@
 #include "task_navigation.h"
 #include "led.h"
 #include "collection_servo.h"
-
-// Declare tick definitions
+ 
+// Constants
 #define TICK_FREQUENCY_HZ 1000
 
 #define STATE_MACHINE_FREQUENCY_HZ 10
@@ -27,8 +27,6 @@
 
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
-
-
 
 void setup() {
   // Set initial tick
@@ -61,12 +59,6 @@ void loop() {
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
 
-
-
-  
   delay(1); // Small delay to prevent busy-waiting, adjust as necessary
 
-
-
-  
 }

@@ -44,11 +44,11 @@ void wallFollowing() {
     if (obstacleInfo.obstacleRight){
         currentDriveState = STATE_FORWARD_LEFT;
     } else {
-      if (sensorReading.leftSensor > 300) {
+      if (sensorReading.leftSensor > 500) {
             currentDriveState = STATE_FORWARD_LEFT;
-        } else if (sensorReading.leftSensor < 400 && sensorReading.leftSensor > 300) {
+        } else if (sensorReading.leftSensor < 500 && sensorReading.leftSensor > 400) {
             currentDriveState = STATE_FORWARD;
-        } else if (sensorReading.leftSensor < 200) {
+        } else if (sensorReading.leftSensor < 400) {
             currentDriveState = STATE_FORWARD_RIGHT;
         }
     }

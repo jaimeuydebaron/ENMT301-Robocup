@@ -109,6 +109,6 @@ void VL53ModuleUpdate() {
   // Serial.print("\nOBSTICALE_LEFT: ");
   // Serial.print(obstacleInfo.obstacleLeft);
   // Serial.println();
-  Serial.print("\n");
-  Serial.print(weightSensor);
+  // Serial.print("\n");
+  // Serial.print(weightSensor);
 }

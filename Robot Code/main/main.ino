@@ -13,7 +13,7 @@
 #include "task_navigation.h"
 #include "led.h"
 #include "collection_servo.h"
-
+#include "rear_sorting_servos.h"
 
 
 
@@ -47,6 +47,7 @@ void setup() {
   driveMotorInit();
   initLED();
   collectionServoInit();
+  initRearSortingServos();
 }
 
 void loop() {

@@ -4,7 +4,7 @@
 
 Servo collectionServo;
 
-// NOTE: 1500 is open, i.e. our reset state, 3000 is the value at which it should pull in
+// NOTE: 800 is open, i.e. our reset state, 1800 is the value at which it should pull in
 
 #define SERVO_RESET 800
 #define SERVO_COLLECT 1800 // Needs to be calibrated

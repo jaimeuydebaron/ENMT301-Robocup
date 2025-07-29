@@ -36,7 +36,7 @@ void updateObstacleState() {
     }
 
     if (!obstacleMidLeft && !obstacleMidRight) {
-        wallFollowing();
+        wallFollowingrRight();
     } else if (obstacleMidLeft && !obstacleMidRight) {
         currentDriveState = STATE_TURN_RIGHT;
     } else if (!obstacleMidLeft && obstacleMidRight) {
@@ -59,7 +59,7 @@ void updateObstacleState() {
     Serial.print("\nWALL SENSING: TRUE");
 }
 
-void wallFollowing() {
+void WallFollowingLeft() {
     if (obstacleInfo.obstacleRight){
         currentDriveState = STATE_FORWARD_LEFT;
     } else {
@@ -69,6 +69,20 @@ void wallFollowing() {
             currentDriveState = STATE_FORWARD;
         } else if (sensorReading.leftSensor < 400) {
             currentDriveState = STATE_FORWARD_RIGHT;
+        }
+    }
+} 
+
+void WallFollowingRight() {
+    if (obstacleInfo.obstacleLeft){
+        currentDriveState = STATE_FORWARD_RIGHT;
+    } else {
+      if (sensorReading.leftSensor > 500) {
+        currentDriveState = STATE_FORWARD_RIGHT;
+        } else if (sensorReading.leftSensor < 500 && sensorReading.leftSensor > 400) {
+            currentDriveState = STATE_FORWARD;
+        } else if (sensorReading.leftSensor < 400) {
+            currentDriveState = STATE_FORWARD_LEFT;
         }
     }
 } 

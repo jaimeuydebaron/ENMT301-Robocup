@@ -52,8 +52,6 @@ void updateObstacleState() {
             currentDriveState = STATE_TURN_LEFT;
             delay(500);
         } else {
-            currentDriveState = STATE_REVERSE;
-            delay(800);
             currentDriveState = STATE_TURN_RIGHT;
             delay(500);
         }

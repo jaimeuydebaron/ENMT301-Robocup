@@ -27,6 +27,7 @@
 
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
+unsigned long loopEnd = 0;
 
 void setup() {
   // Set initial tick
@@ -46,21 +47,26 @@ void setup() {
 }
 
 void loop() {
-  // Get the current tick
+  unsigned long loopStart = loopEnd;
+
   unsigned long currentTick = getTick(); 
-  
-// Update the VL53 sensors and drive motor based on the current tick
   if (currentTick > checkDriveSensorsNextRun) {
     VL53ModuleUpdate();
     checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;
   }
   
-  // Execute the state machine logic at the defined frequency
   if (currentTick > stateMachineNextRun) {
     stateMachineExecute();
+    unsigned long t1 = millis();
+    Serial.print("State Machine Update duration (ms): ");
+    Serial.println(t1 - currentTick);
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
 
-  delay(1); // Small delay to prevent busy-waiting, adjust as necessary
+  loopEnd = millis();
+  unsigned long loopDuration = loopEnd - loopStart;
+  Serial.print("Loop Duration duration (ms): ");
+  Serial.println(loopDuration);
 
+  delay(1);
 }

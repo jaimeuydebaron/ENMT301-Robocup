@@ -5,7 +5,7 @@ Servo rightMotor, leftMotor;
 #define FULL_SPEED_ANTCLK_WISE 1100
 #define FULL_SPEED_CLK_WISE 1990
 
-#define HALF_SPEED_ANTCLK_WISE 1250
+#define HALF_SPEED_ANTCLK_WISE 1240
 #define HALF_SPEED_CLK_WISE 1850
 
 void driveMotorInit() {

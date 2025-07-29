@@ -1,10 +1,17 @@
 #include "task_navigation.h"
-#include "led.h"
 #include "drive_motor.h"
 #include "sensor.h"
 #include "led.h"
 
 NavigationState currentDriveState = STATE_FORWARD;
+
+unsigned long lastWallDetectedTime;
+const unsigned long watchdogTimeout = 3000; 
+// void(* softReset) (void) = 0;
+void initNav() {
+  lastWallDetectedTime = millis();
+}
+
 
 // Update the navigation state based on obstacle sensor info
 void updateObstacleState() {
@@ -14,6 +21,19 @@ void updateObstacleState() {
     bool obstacleMidRight = obstacleInfo.obstacleMidRight;
     
     resetLED();
+
+    if (sensorReading.leftMidSensor < 500 || sensorReading.rightMidSensor < 500 || sensorReading.leftSensor < 500 || sensorReading.rightSensor < 500) {
+      lastWallDetectedTime = millis();
+    }
+
+    if(millis() - lastWallDetectedTime >= watchdogTimeout) {
+        currentDriveState = STATE_TURN_LEFT;
+        Serial.print("\nWALL SENSING: FALSE");
+        turnLeft();
+        delay(400);
+        lastWallDetectedTime = millis();
+        return;
+    }
 
     if (!obstacleMidLeft && !obstacleMidRight) {
         wallFollowing();
@@ -33,11 +53,12 @@ void updateObstacleState() {
             delay(500);
         } else {
             currentDriveState = STATE_REVERSE;
-            delay(500);
+            delay(800);
             currentDriveState = STATE_TURN_RIGHT;
             delay(500);
         }
     }
+    Serial.print("\nWALL SENSING: TRUE");
 }
 
 void wallFollowing() {
@@ -45,7 +66,7 @@ void wallFollowing() {
         currentDriveState = STATE_FORWARD_LEFT;
     } else {
       if (sensorReading.leftSensor > 500) {
-            currentDriveState = STATE_FORWARD_LEFT;
+        currentDriveState = STATE_FORWARD_LEFT;
         } else if (sensorReading.leftSensor < 500 && sensorReading.leftSensor > 400) {
             currentDriveState = STATE_FORWARD;
         } else if (sensorReading.leftSensor < 400) {

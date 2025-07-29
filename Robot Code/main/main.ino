@@ -41,13 +41,15 @@ void setup() {
   VL53ModuleInit();
   driveMotorInit();
   initLED();
+  initNav();
   collectionServoInit();
 }
 
 void loop() {
   // Get the current tick
   unsigned long currentTick = getTick(); 
-  // Update the VL53 sensors and drive motor based on the current tick
+  
+// Update the VL53 sensors and drive motor based on the current tick
   if (currentTick > checkDriveSensorsNextRun) {
     VL53ModuleUpdate();
     checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;

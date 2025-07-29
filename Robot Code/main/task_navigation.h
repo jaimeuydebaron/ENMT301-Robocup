@@ -15,6 +15,7 @@ enum NavigationState {
 extern NavigationState currentDriveState;
 
 // Function declarations
+void initNav();
 void updateObstacleState();
 void handleObstacleNavigation();
 void wallFollowing();

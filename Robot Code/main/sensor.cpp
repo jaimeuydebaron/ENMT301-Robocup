@@ -66,11 +66,6 @@ void VL53ModuleInit() {
   }
 }
 
-void setObstacleInfo(bool left, bool right) {
-  obstacleInfo.obstacleLeft = left;
-  obstacleInfo.obstacleRight = right;
-}
-
 obstacle_info_t getObstacleInfo() {
   return obstacleInfo;
 }

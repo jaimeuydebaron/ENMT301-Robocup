@@ -17,8 +17,15 @@ extern NavigationState currentDriveState;
 // Function declarations
 void initNav();
 void updateObstacleState();
+
+// Wall following nav using left wall
+void obstacleAvoidanceLeft();
 void wallFollowingLeft();
+
+// Wall following nav using right wall
+void obstacleAvoidanceRight();
 void wallFollowingRight();
+
 void handleObstacleNavigation();
 
 #endif // TASK_NAVIGATION_H

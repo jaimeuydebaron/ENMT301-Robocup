@@ -17,7 +17,7 @@
 // Constants
 #define TICK_FREQUENCY_HZ 1000
 
-#define STATE_MACHINE_FREQUENCY_HZ 10
+#define STATE_MACHINE_FREQUENCY_HZ 100
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
 
 #define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
@@ -41,15 +41,14 @@ void setup() {
   initLED();
   VL53ModuleInit();
   driveMotorInit();
-  initLED();
   initNav();
   collectionServoInit();
 }
 
 void loop() {
   unsigned long loopStart = loopEnd;
-
   unsigned long currentTick = getTick(); 
+  
   if (currentTick > checkDriveSensorsNextRun) {
     VL53ModuleUpdate();
     checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;

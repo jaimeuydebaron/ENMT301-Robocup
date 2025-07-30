@@ -112,14 +112,14 @@ void wallFollowingRight() {
             currentDriveState = STATE_FORWARD_RIGHT;
         } else {
             if (sensorReading.rightSensor > 500) {
-                currentDriveState = STATE_FORWARD_RIGHT;
-                } else if (sensorReading.rightSensor < 500 && sensorReading.rightSensor > 400) {
-                    currentDriveState = STATE_FORWARD;
-                } else if (sensorReading.rightSensor < 400) {
-                    currentDriveState = STATE_FORWARD_LEFT;
-                }
+            currentDriveState = STATE_FORWARD_RIGHT;
+            } else if (sensorReading.rightSensor < 500 && sensorReading.rightSensor > 400) {
+                currentDriveState = STATE_FORWARD; 
+            } else if (sensorReading.rightSensor < 400) {
+                currentDriveState = STATE_FORWARD_LEFT;
             }
         }
+    }
 } 
 
 // Perform action based on the current navigation state

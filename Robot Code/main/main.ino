@@ -54,7 +54,7 @@ void setup() {
 }
 
 void loop() {
-  unsigned long loopStart = loopEnd;
+  //unsigned long loopStart = loopEnd;
   unsigned long currentTick = getTick(); 
   
   if (currentTick > checkDriveSensorsNextRun) {
@@ -69,14 +69,14 @@ void loop() {
   
   if (currentTick > stateMachineNextRun) {
     stateMachineExecute();
-    unsigned long t1 = getTick();
+    //unsigned long t1 = getTick();
     // Serial.print("State Machine Update duration (ms): ");
     // Serial.println(t1 - currentTick);
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
 
   loopEnd = getTick();
-  unsigned long loopDuration = loopEnd - loopStart;
+  //unsigned long loopDuration = loopEnd - loopStart;
   // Serial.print("Loop Duration duration (ms): ");
   // Serial.println(loopDuration);
 

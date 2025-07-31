@@ -18,7 +18,7 @@ void handleRealWeightCollection() {
 void handleFakeWeight() {
   driveBackward();
   delay(1000);  
-  turnLeft();
+  turnRight();
   delay(1000);
-  turnLeft(); 
+  driveForward(); 
 }

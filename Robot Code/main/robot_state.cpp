@@ -8,13 +8,11 @@
 #include "led.h"
 #include "limit_switch.h"
 #include "inductive_sensor.h"
+#include "task_collection.h"
 
 system_state_t currentState = STATE_INITIAL_WAIT;
 
 void stateMachineExecute() {
-
-
-
 
   switch (currentState) {
     case STATE_INITIAL_WAIT: {
@@ -38,25 +36,33 @@ void stateMachineExecute() {
       } else {
         Serial.print("No Weight Detected");
       }
+    
       break;
     }
 
     case STATE_WEIGHT_DETECTED: {
       bool weightType = getInductiveSensor();
+      Serial.print("Weight type value: ");
+      Serial.println(weightType);  // This will be 0 or 1 usually
 
       switch (weightType) {
         case REAL_WEIGHT:
-          Serial.print("Real Weight Detected");
-          collectionServoCollect();
+          Serial.println("Real Weight Detected");
+          handleRealWeightCollection();
+          Serial.println("Real weight collected");
+          currentState = STATE_DRIVE;
           break;
 
         case FAKE_WEIGHT:
-          Serial.print("Fake Weight Detected");
-          // Add logic to handle fake weight
+          Serial.println("Fake Weight Detected");
+          handleFakeWeight();
+          currentState = STATE_DRIVE;
+          Serial.println("Fake weight handled");
           break;
 
         default:
-          Serial.print("Unknown Weight Type");
+          Serial.println("Unknown Weight Type");
+          currentState = STATE_DRIVE;
           break;
       }
       break;

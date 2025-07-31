@@ -91,5 +91,5 @@ void readLimitSwitch()
 
 bool getLimitSwitchState() 
 {
-  return bAIO6;
+  return limit_switch_io.digitalRead(SX1509_AIO0) == LOW;
 }

@@ -13,15 +13,18 @@
 #include "task_navigation.h"
 #include "led.h"
 #include "collection_servo.h"
+#include "limit_switch.h"
  
 // Constants
 #define TICK_FREQUENCY_HZ 1000
 
 #define STATE_MACHINE_FREQUENCY_HZ 100
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
+#define LIMIT_SWITCH_FREQUENCY_HZ 10
 
 #define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define DRIVE_SENSORS_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
+#define LIMIT_SWITCH_PERIOD_TICKS (TICK_FREQUENCY_HZ/LIMIT_SWITCH_FREQUENCY_HZ)
 
 
 // Change millis to get tick
@@ -29,6 +32,7 @@
 
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
+static uint limitSwitchNextRun;
 unsigned long loopEnd = 0;
 
 void setup() {
@@ -38,6 +42,7 @@ void setup() {
   // Set next run times
   stateMachineNextRun = currentTick + STATE_MACHINE_PERIOD_TICKS;
   checkDriveSensorsNextRun = currentTick + DRIVE_SENSORS_PERIOD_TICKS;
+  limitSwitchNextRun = currentTick + LIMIT_SWITCH_PERIOD_TICKS;
  
   // Initialize modules
   initLED();
@@ -45,6 +50,7 @@ void setup() {
   driveMotorInit();
   initNav();
   collectionServoInit();
+  initLimitSwitch();
 }
 
 void loop() {
@@ -55,19 +61,24 @@ void loop() {
     VL53ModuleUpdate();
     checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;
   }
+
+  if (currentTick > limitSwitchNextRun) {
+    readLimitSwitch();
+    limitSwitchNextRun += LIMIT_SWITCH_PERIOD_TICKS;
+  }
   
   if (currentTick > stateMachineNextRun) {
     stateMachineExecute();
     unsigned long t1 = getTick();
-    Serial.print("State Machine Update duration (ms): ");
-    Serial.println(t1 - currentTick);
+    // Serial.print("State Machine Update duration (ms): ");
+    // Serial.println(t1 - currentTick);
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
 
   loopEnd = getTick();
   unsigned long loopDuration = loopEnd - loopStart;
-  Serial.print("Loop Duration duration (ms): ");
-  Serial.println(loopDuration);
+  // Serial.print("Loop Duration duration (ms): ");
+  // Serial.println(loopDuration);
 
   delay(1);
 }

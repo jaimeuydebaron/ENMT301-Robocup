@@ -8,68 +8,71 @@ NavigationState currentDriveState = STATE_FORWARD;
 unsigned long lastWallDetectedTime;
 
 #define WATCHDOG_TIMEOUT 2500 // 2.5 seconds
-// void(* softReset) (void) = 0;
+
+#define WALL_DETECTION_UPPER_THRESHOLD 500
+#define WALL_DETECTION_LOWER_THRESHOLD 400
+
+unsigned long turnStartTime = 0;
+unsigned long duration = 0;
+bool isTurning = false;
+
+
 void initNav() {
   lastWallDetectedTime = millis();
 }
-
 
 // Update the navigation state based on obstacle sensor info
 void updateObstacleState() {
     // resetLED();
     if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
-        wallFollowingRight();
+        wallFollowingLeft();
     } else {
-        obstacleAvoidanceRight();
+        obstacleAvoidanceLeft();
     } 
     Serial.print("\nWALL SENSING: TRUE");
 }
 
 void obstacleAvoidanceLeft() {
     if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
-        currentDriveState = STATE_TURN_RIGHT;
+        performTurn(STATE_TURN_RIGHT, 500);
     } else if (!obstacleInfo.obstacleMidLeft && obstacleInfo.obstacleMidRight) {
         currentDriveState = STATE_TURN_LEFT;
     } else {
-        if (!obstacleInfo.obstacleLeft && !obstacleInfo.obstacleRight) {
-            currentDriveState = STATE_TURN_RIGHT;
-            delay(500);
-        } else if (obstacleInfo.obstacleLeft && !obstacleInfo.obstacleRight) {
-            currentDriveState = STATE_TURN_RIGHT;
-            delay(500);
+        if (!obstacleInfo.obstacleRight) {
+            performTurn(STATE_TURN_RIGHT, 500);
         } else if (!obstacleInfo.obstacleLeft && obstacleInfo.obstacleRight) {
-            currentDriveState = STATE_TURN_LEFT;
-            delay(500);
+            performTurn(STATE_TURN_LEFT, 500);
         } else {
-            currentDriveState = STATE_TURN_RIGHT;
-            delay(800);
+            performTurn(STATE_TURN_RIGHT, 800);
         }
     }
 }
 
+
 void wallFollowingLeft() {
-    if (sensorReading.leftMidSensor < 500 || sensorReading.rightMidSensor < 500 || sensorReading.leftSensor < 500 || sensorReading.rightSensor < 500) {
+    if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
+        || sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
+        || sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD 
+        || sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD) {
       lastWallDetectedTime = millis();
     }
 
     if (millis() - lastWallDetectedTime >= WATCHDOG_TIMEOUT) {
-        currentDriveState = STATE_TURN_LEFT;
         Serial.print("\nWALL SENSING: FALSE");
-        turnLeft();
-        delay(400);
+        performTurn(STATE_TURN_LEFT, 500);
         lastWallDetectedTime = millis();
-        return;
     }
-
-    if (obstacleInfo.obstacleRight){
-        currentDriveState = STATE_FORWARD_LEFT;
-    } else {
-      if (sensorReading.leftSensor > 500) {
-        currentDriveState = STATE_FORWARD_LEFT;
-        } else if (sensorReading.leftSensor < 500 && sensorReading.leftSensor > 400) {
-            currentDriveState = STATE_FORWARD;
-        } else if (sensorReading.leftSensor < 400) {
-            currentDriveState = STATE_FORWARD_RIGHT;
+    else {
+        if (obstacleInfo.obstacleRight) {
+            currentDriveState = STATE_FORWARD_LEFT;
+        } else {
+            if (sensorReading.leftSensor > WALL_DETECTION_UPPER_THRESHOLD) {
+                currentDriveState = STATE_FORWARD_LEFT;
+                } else if (sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD && sensorReading.leftSensor > WALL_DETECTION_LOWER_THRESHOLD) {
+                    currentDriveState = STATE_FORWARD;
+                } else if (sensorReading.leftSensor < 400) {
+                    currentDriveState = STATE_FORWARD_RIGHT;
+                }
         }
     }
 } 
@@ -80,51 +83,65 @@ void obstacleAvoidanceRight() {
     } else if (!obstacleInfo.obstacleMidLeft && obstacleInfo.obstacleMidRight) {
         currentDriveState = STATE_TURN_LEFT;
     } else {
-        if (!obstacleInfo.obstacleLeft && !obstacleInfo.obstacleRight) {
-            currentDriveState = STATE_TURN_LEFT;
-            delay(500);
-        } else if (obstacleInfo.obstacleLeft && !obstacleInfo.obstacleRight) {
-            currentDriveState = STATE_TURN_RIGHT;
-            delay(500);
-        } else if (!obstacleInfo.obstacleLeft && obstacleInfo.obstacleRight) {
-            currentDriveState = STATE_TURN_LEFT;
-            delay(500);
+        if (!obstacleInfo.obstacleLeft) {
+            performTurn(STATE_TURN_LEFT, 500);
+        } else if (!obstacleInfo.obstacleRight && obstacleInfo.obstacleLeft) {
+            performTurn(STATE_TURN_RIGHT, 500);
         } else {
-            currentDriveState = STATE_TURN_LEFT;
-            delay(800);
+            performTurn(STATE_TURN_LEFT, 800);
         }
     }
 }
 
 void wallFollowingRight() {
-    if (sensorReading.leftMidSensor < 500 || sensorReading.rightMidSensor < 500 || sensorReading.leftSensor < 500 || sensorReading.rightSensor < 500) {
+    if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
+        || sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
+        || sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD 
+        || sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD) {
         lastWallDetectedTime = millis();
     }
 
     if (millis() - lastWallDetectedTime >= WATCHDOG_TIMEOUT) {
         currentDriveState = STATE_TURN_RIGHT;
         Serial.print("\nWALL SENSING: FALSE");
-        turnRight();
-        delay(400);
+        performTurn(STATE_TURN_RIGHT, 400);
         lastWallDetectedTime = millis();
     } else {
         if (obstacleInfo.obstacleLeft){
             currentDriveState = STATE_FORWARD_RIGHT;
         } else {
-            if (sensorReading.rightSensor > 500) {
+            if (sensorReading.rightSensor > WALL_DETECTION_UPPER_THRESHOLD) {
             currentDriveState = STATE_FORWARD_RIGHT;
-            } else if (sensorReading.rightSensor < 500 && sensorReading.rightSensor > 400) {
+            } else if (sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD  
+                && sensorReading.rightSensor > WALL_DETECTION_LOWER_THRESHOLD) {
                 currentDriveState = STATE_FORWARD; 
-            } else if (sensorReading.rightSensor < 400) {
+            } else if (sensorReading.rightSensor < WALL_DETECTION_LOWER_THRESHOLD) {
                 currentDriveState = STATE_FORWARD_LEFT;
             }
         }
     }
 } 
 
+// Perform Turn without using 
+void performTurn(NavigationState direction, unsigned long durationMs) {
+    if (!isTurning) {
+        turnStartTime = millis();
+        currentDriveState = direction;
+        duration = durationMs;
+        isTurning = true;
+    } else if (millis() - turnStartTime >= durationMs) {
+        isTurning = false;  // Done turning  
+    }
+}
+
 // Perform action based on the current navigation state
 void handleObstacleNavigation() {
-    updateObstacleState();
+    if (isTurning) {
+        // Continue turn until timeout finishes
+      performTurn(currentDriveState, (turnStartTime + duration) - millis());  // duration doesn't matter here
+    } else {
+        updateObstacleState(); // Only update if not turning
+    }
     switch (currentDriveState) {
         case STATE_FORWARD:
             driveForward();

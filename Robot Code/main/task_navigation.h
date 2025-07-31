@@ -14,6 +14,10 @@ enum NavigationState {
 // Externally accessible current state variable
 extern NavigationState currentDriveState;
 
+extern unsigned long turnStartTime;
+extern unsigned long duration;
+extern bool isTurning;
+
 // Function declarations
 void initNav();
 void updateObstacleState();
@@ -25,6 +29,8 @@ void wallFollowingLeft();
 // Wall following nav using right wall
 void obstacleAvoidanceRight();
 void wallFollowingRight();
+
+void performTurn(NavigationState direction, unsigned long durationMs);
 
 void handleObstacleNavigation();
 

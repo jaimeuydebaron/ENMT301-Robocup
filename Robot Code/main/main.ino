@@ -23,6 +23,8 @@
 #define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define DRIVE_SENSORS_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 
+
+// Change millis to get tick
 #define getTick millis
 
 static uint stateMachineNextRun;
@@ -56,13 +58,13 @@ void loop() {
   
   if (currentTick > stateMachineNextRun) {
     stateMachineExecute();
-    unsigned long t1 = millis();
+    unsigned long t1 = getTick();
     Serial.print("State Machine Update duration (ms): ");
     Serial.println(t1 - currentTick);
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
 
-  loopEnd = millis();
+  loopEnd = getTick();
   unsigned long loopDuration = loopEnd - loopStart;
   Serial.print("Loop Duration duration (ms): ");
   Serial.println(loopDuration);

@@ -9,7 +9,6 @@ FakeWeightStage fakeStage = FAKE_STAGE_BACKWARD;
 
 weight_type_t currentWeightType;
 
-
 unsigned long actionStartTime = 0;
 
 bool isHandlingWeight = false;

@@ -14,6 +14,7 @@
 #include "led.h"
 #include "collection_servo.h"
 #include "limit_switch.h"
+#include "colour_sensor.h"
  
 // Constants
 #define TICK_FREQUENCY_HZ 1000
@@ -21,10 +22,12 @@
 #define STATE_MACHINE_FREQUENCY_HZ 100
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
 #define LIMIT_SWITCH_FREQUENCY_HZ 10
+#define COLOUR_SENSOR_FREQUENCY_HZ 10
 
 #define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define DRIVE_SENSORS_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define LIMIT_SWITCH_PERIOD_TICKS (TICK_FREQUENCY_HZ/LIMIT_SWITCH_FREQUENCY_HZ)
+#define COLOUR_SENSOR_PERIOD_TICKS (TICK_FREQUENCY_HZ/COLOUR_SENSOR_FREQUENCY_HZ)
 
 
 // Change millis to get tick
@@ -33,6 +36,7 @@
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
 static uint limitSwitchNextRun;
+static uint colourSensorNextRun;
 unsigned long loopEnd = 0;
 
 void setup() {
@@ -43,7 +47,8 @@ void setup() {
   stateMachineNextRun = currentTick + STATE_MACHINE_PERIOD_TICKS;
   checkDriveSensorsNextRun = currentTick + DRIVE_SENSORS_PERIOD_TICKS;
   limitSwitchNextRun = currentTick + LIMIT_SWITCH_PERIOD_TICKS;
- 
+  colourSensorNextRun = currentTick + COLOUR_SENSOR_PERIOD_TICKS;
+
   // Initialize modules
   initLED();
   VL53ModuleInit();
@@ -51,6 +56,7 @@ void setup() {
   initNav();
   collectionServoInit();
   initLimitSwitch();
+  initColourSensor();
 }
 
 void loop() {
@@ -65,6 +71,11 @@ void loop() {
   if (currentTick > limitSwitchNextRun) {
     readLimitSwitch();
     limitSwitchNextRun += LIMIT_SWITCH_PERIOD_TICKS;
+  }
+
+  if (currentTick > colourSensorNextRun) {
+    getColourSensor();
+    colourSensorNextRun += COLOUR_SENSOR_PERIOD_TICKS;
   }
   
   if (currentTick > stateMachineNextRun) {

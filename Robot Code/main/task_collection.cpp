@@ -5,10 +5,10 @@
 
 void handleRealWeightCollection() {
 
-  stopMotors();
+  // stopMotors();
 
   collectionServoCollect();
-  delay(1000); 
+  delay(3000); 
 
   collectionServoReset();
   delay(500);

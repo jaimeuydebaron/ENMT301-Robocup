@@ -9,6 +9,7 @@
 #include "limit_switch.h"
 #include "inductive_sensor.h"
 #include "task_collection.h"
+#include "colour_sensor.h"
 
 system_state_t currentState = STATE_INITIAL_WAIT;
 
@@ -18,7 +19,7 @@ void stateMachineExecute() {
     case STATE_INITIAL_WAIT: {
       Serial.print("START");
       delay(3000);
-      
+      getInitialColourSensor();
       collectionServoReset();
       currentState = STATE_DRIVE;
       break;
@@ -31,17 +32,27 @@ void stateMachineExecute() {
       bool weightSensorState = getLimitSwitchState();
 
       if (weightSensorState) {
-        Serial.print("Weight Detected");
+        // Serial.print("Weight Detected");
         currentState = STATE_WEIGHT_DETECTED;
       } else {
-        Serial.print("No Weight Detected");
+        // Serial.print("No Weight Detected");
+      }
+
+      // Update if we are at home base
+      bool homeBaseDetected = getHomeBaseDetection();
+
+      if (homeBaseDetected) {
+        Serial.println("Home Base Detected");
+        currentState = STATE_HOME_BASE;
+      } else {
+        // Serial.println("No Home Base Detected");
       }
     
       break;
     }
 
     case STATE_WEIGHT_DETECTED: {
-      bool weightType = getInductiveSensor();
+      weight_type_t weightType = getInductiveSensor();
       Serial.print("Weight type value: ");
       Serial.println(weightType);  // This will be 0 or 1 usually
 
@@ -72,10 +83,10 @@ void stateMachineExecute() {
     //   //what to do woth weight
     //   break;
 
-    // case STATE_WEIGHT_DEPOSIT:
-    //   //not the weight we need
-    //   break;
-
+    case STATE_HOME_BASE: {
+      Serial.println("HOME BASE HOME BASE HOME BASE");
+      break;
+    }
     default:
       break;
   }

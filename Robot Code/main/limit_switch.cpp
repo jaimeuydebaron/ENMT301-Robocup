@@ -85,8 +85,8 @@ void initLimitSwitch()
 void readLimitSwitch() 
 {
   bAIO6=limit_switch_io.digitalRead(SX1509_AIO6);
-  Serial.print("\n");
-  Serial.print(bAIO6);
+  // Serial.print("\n");
+  // Serial.print(bAIO6);
 }
 
 bool getLimitSwitchState() 

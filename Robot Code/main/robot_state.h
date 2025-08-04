@@ -16,7 +16,7 @@ typedef enum {
     STATE_DRIVE,
     STATE_WEIGHT_DETECTED,
     STATE_WEIGHT_COLLECTED,
-    STATE_WEIGHT_DEPOSIT // Potential to add more states such as STATE_RETURN_HOME when we have a navigation method that is able to return home
+    STATE_HOME_BASE // Potential to add more states such as STATE_RETURN_HOME when we have a navigation method that is able to return home
 } system_state_t ;
 
 // Function to execute the state machine logic, should be implemented elsewhere

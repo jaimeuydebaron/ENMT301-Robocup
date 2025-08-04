@@ -27,44 +27,18 @@ void stateMachineExecute() {
     case STATE_DRIVE: {
       handleObstacleNavigation();  
 
-      // Update current sensor information
-      bool weightSensorState = getLimitSwitchState();
-
-      if (weightSensorState) {
+      if (isLimitSwitchedClosed()) {
         Serial.print("Weight Detected");
         currentState = STATE_WEIGHT_DETECTED;
       } else {
         Serial.print("No Weight Detected");
       }
-    
+
       break;
     }
 
     case STATE_WEIGHT_DETECTED: {
-      bool weightType = getInductiveSensor();
-      Serial.print("Weight type value: ");
-      Serial.println(weightType);  // This will be 0 or 1 usually
-
-      switch (weightType) {
-        case REAL_WEIGHT:
-          Serial.println("Real Weight Detected");
-          handleRealWeightCollection();
-          Serial.println("Real weight collected");
-          currentState = STATE_DRIVE;
-          break;
-
-        case FAKE_WEIGHT:
-          Serial.println("Fake Weight Detected");
-          handleFakeWeight();
-          currentState = STATE_DRIVE;
-          Serial.println("Fake weight handled");
-          break;
-
-        default:
-          Serial.println("Unknown Weight Type");
-          currentState = STATE_DRIVE;
-          break;
-      }
+      handleWeightCollection();
       break;
     }
 

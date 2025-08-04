@@ -19,6 +19,7 @@ typedef enum {
     STATE_WEIGHT_DEPOSIT // Potential to add more states such as STATE_RETURN_HOME when we have a navigation method that is able to return home
 } system_state_t ;
 
+extern system_state_t currentState; 
 // Function to execute the state machine logic, should be implemented elsewhere
 void stateMachineExecute();
 

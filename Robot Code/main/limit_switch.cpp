@@ -60,7 +60,7 @@ const byte SX1509_AIO13 = 13;
 const byte SX1509_AIO14 = 14; 
 const byte SX1509_AIO15 = 15; 
 
-bool bAIO6; // Variable to hold the state of the AIO6 pin
+bool bAIO0; // Variable to hold the state of the AIO6 pin
 
 void initLimitSwitch() 
 {
@@ -78,18 +78,17 @@ void initLimitSwitch()
   // use io.pinMode(<pin>, <mode>) to set input pins as either 
   // INPUT or INPUT_PULLUP. Set up a floating (or jumpered to 
   // either GND or 3.3V) pin to an INPUT:
-  limit_switch_io.pinMode(SX1509_AIO6, INPUT);
-
+  limit_switch_io.pinMode(SX1509_AIO0, INPUT);
 }
 
 void readLimitSwitch() 
 {
-  bAIO6=limit_switch_io.digitalRead(SX1509_AIO6);
+  bAIO0=limit_switch_io.digitalRead(SX1509_AIO0);
   Serial.print("\n");
-  Serial.print(bAIO6);
+  Serial.print(bAIO0);
 }
 
-bool getLimitSwitchState() 
+bool isLimitSwitchedClosed() 
 {
   return limit_switch_io.digitalRead(SX1509_AIO0) == LOW;
 }

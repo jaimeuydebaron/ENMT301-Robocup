@@ -5,6 +5,6 @@ void initLimitSwitch();
 
 void readLimitSwitch();
 
-bool getLimitSwitchState();
+bool isLimitSwitchedClosed();
 
 #endif // LIMIT_SWITCH_H

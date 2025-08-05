@@ -21,6 +21,14 @@ void initNav() {
   lastWallDetectedTime = millis();
 }
 
+void resetNav() {
+    currentDriveState = STATE_FORWARD;
+    lastWallDetectedTime = millis();
+    turnStartTime = 0;
+    duration = 0;
+    isTurning = false;
+}
+
 // Update the navigation state based on obstacle sensor info
 void updateObstacleState() {
     // resetLED();

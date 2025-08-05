@@ -20,6 +20,7 @@ extern bool isTurning;
 
 // Function declarations
 void initNav();
+void resetNav();
 void updateObstacleState();
 
 // Wall following nav using left wall

@@ -65,6 +65,7 @@ void stateMachineExecute() {
       hasReturnBase = true;
       if (deposit_stage == CLOSING) {
         deposit_stage = IDLE;
+        resetNav();
         currentState = STATE_DRIVE;
       }
       

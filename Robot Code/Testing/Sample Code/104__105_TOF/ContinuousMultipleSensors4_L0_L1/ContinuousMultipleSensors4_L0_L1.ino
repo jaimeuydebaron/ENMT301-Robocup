@@ -23,8 +23,8 @@ const byte SX1509_ADDRESS = 0x3F;
 const uint8_t sensorCount = 4;
 
 // The Arduino pin connected to the XSHUT pin of each sensor.
-const uint8_t xshutPinsL0[8] = {0,1,2,3,4,5,6,7};
-const uint8_t xshutPinsL1[8] = {4,5,6,7};
+const uint8_t xshutPinsL0[8] = {1,2,5,6};
+const uint8_t xshutPinsL1[8] = {3,4,0,7};
 
 SX1509 io; // Create an SX1509 object to be used throughout
 VL53L0X sensorsL0[sensorCount];

@@ -7,13 +7,13 @@ int weightSensor;
 // Constants
 static const byte SX1509_ADDRESS = 0x3F;
 static const uint8_t sensorCountL0 = 4;
-static const uint8_t sensorCountL1 = 2;
+static const uint8_t sensorCountL1 = 4;
 static const uint8_t VL53L0X_ADDRESS_START = 0x30;
 static const uint8_t VL53L1X_ADDRESS_START = 0x35;
 
 // Variables
 uint8_t xshutPinsL0[8] = {1, 6, 5, 2};
-uint8_t xshutPinsL1[8] = {0, 7};
+uint8_t xshutPinsL1[8] = {0, 7,3, 4};
 
 SX1509 drive_sensor_io;
 VL53L0X sensorsL0[sensorCountL0];

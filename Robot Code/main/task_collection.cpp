@@ -129,4 +129,9 @@ void handleWeightCollection() {
     isHandlingWeight = false;
     currentState = STATE_DRIVE;
   }
+<<<<<<< HEAD
 }
+=======
+}
+ 
+>>>>>>> 500666d24f9e7530d9844bf57392d9a63ac09468

@@ -13,7 +13,7 @@ static const uint8_t VL53L1X_ADDRESS_START = 0x35;
 
 // Variables
 uint8_t xshutPinsL0[8] = {1, 6, 5, 2};
-uint8_t xshutPinsL1[8] = {0, 7, 4, 3};
+uint8_t xshutPinsL1[8] = {0, 7, 3, 4};
 
 SX1509 drive_sensor_io;
 VL53L0X sensorsL0[sensorCountL0];

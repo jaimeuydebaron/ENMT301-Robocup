@@ -48,7 +48,7 @@ void stateMachineExecute() {
       }
 
       break;
-    }
+}
 
     case STATE_WEIGHT_DETECTED: {
       handleWeightCollection();

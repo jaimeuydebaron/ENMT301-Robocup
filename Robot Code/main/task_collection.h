@@ -13,7 +13,7 @@ typedef enum {
   FAKE_STAGE_FORWARD,
   FAKE_STAGE_DONE
 } FakeWeightStage;
-   
+
 bool handleRealWeight();
 
 bool handleFakeWeight();

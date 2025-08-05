@@ -68,19 +68,18 @@ bool getColourSensor() {
   static bool readingInProgress = false;
 
   if (!readingInProgress) {
-    tcs.setInterrupt(false);  // Turn on LED
+    tcs.setInterrupt(false);  
     lastRequestTime = millis();
     readingInProgress = true;
-    return false;  // Start read — not ready yet
-  }
+    return false;  
 
-  if (millis() - lastRequestTime >= 60) {  // Enough time has passed (sensor needs ~50ms)
+  if (millis() - lastRequestTime >= 60) {  // Enough time has passed 
     tcs.getRawData(&red, &green, &blue, &clear);
-    tcs.setInterrupt(true);  // Turn off LED
+    tcs.setInterrupt(true); 
 
     // Normalize
     uint32_t sum = clear;
-    if (sum == 0) sum = 1;  // prevent divide by zero
+    if (sum == 0) sum = 1;  
 
     r = red; r /= sum;
     g = green; g /= sum;

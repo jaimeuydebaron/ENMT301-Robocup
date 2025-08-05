@@ -7,13 +7,13 @@ int weightSensor;
 // Constants
 static const byte SX1509_ADDRESS = 0x3F;
 static const uint8_t sensorCountL0 = 4;
-static const uint8_t sensorCountL1 = 2;
+static const uint8_t sensorCountL1 = 4;
 static const uint8_t VL53L0X_ADDRESS_START = 0x30;
 static const uint8_t VL53L1X_ADDRESS_START = 0x35;
 
 // Variables
 uint8_t xshutPinsL0[8] = {1, 6, 5, 2};
-uint8_t xshutPinsL1[8] = {0, 7};
+uint8_t xshutPinsL1[8] = {0, 7, 4, 3};
 
 SX1509 drive_sensor_io;
 VL53L0X sensorsL0[sensorCountL0];
@@ -76,26 +76,26 @@ void VL53ModuleUpdate() {
   sensorReading.leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
   sensorReading.leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
 
-  // Serial.print("\nTRUE RIGHT: ");
-  // Serial.print(sensorReading.rightSensor);
-  // Serial.print("\nTRUE RIGHT MID: ");
-  // Serial.print(sensorReading.rightMidSensor);
-  // Serial.print("\nTRUE LEFT MID: ");
-  // Serial.print(sensorReading.leftMidSensor);
-  // Serial.print("\nTRUE LEFT: ");
-  // Serial.println(sensorReading.leftSensor);
+  Serial.print("\nTRUE RIGHT: ");
+  Serial.print(sensorReading.rightSensor);
+  Serial.print("\nTRUE RIGHT MID: ");
+  Serial.print(sensorReading.rightMidSensor);
+  Serial.print("\nTRUE LEFT MID: ");
+  Serial.print(sensorReading.leftMidSensor);
+  Serial.print("\nTRUE LEFT: ");
+  Serial.println(sensorReading.leftSensor);
 
   obstacleInfo.obstacleRight = (sensorReading.rightSensor < 400);
   obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 400);
   obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 400);
   obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 400);
 
-  // Serial.print("\nOBSTICALE_RIGHT: ");
-  // Serial.print(obstacleInfo.obstacleRight);
-  // Serial.print("\nOBSTICALE_MID_RIGHT: ");
-  // Serial.print(obstacleInfo.obstacleMidRight);
-  // Serial.print("\nOBSTICALE_MID_LEFT: ");
-  // Serial.print(obstacleInfo.obstacleMidLeft);
-  // Serial.print("\nOBSTICALE_LEFT: ");
-  // Serial.print(obstacleInfo.obstacleLeft);
+  Serial.print("\nOBSTICALE_RIGHT: ");
+  Serial.print(obstacleInfo.obstacleRight);
+  Serial.print("\nOBSTICALE_MID_RIGHT: ");
+  Serial.print(obstacleInfo.obstacleMidRight);
+  Serial.print("\nOBSTICALE_MID_LEFT: ");
+  Serial.print(obstacleInfo.obstacleMidLeft);
+  Serial.print("\nOBSTICALE_LEFT: ");
+  Serial.print(obstacleInfo.obstacleLeft);
 }

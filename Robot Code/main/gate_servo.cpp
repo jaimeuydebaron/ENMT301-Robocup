@@ -1,20 +1,20 @@
 #include <Servo.h>
 #include "gate_servo.h"
 
-// Servo //gate servo;
+Servo gateServo;
 
-// #define GATE_OPEN //position
-// #define GATE_CLOSED //position 
+#define GATE_OPEN 800//position
+#define GATE_CLOSED 1750//position 
 
-// // void gateServoInit() {
-// //     gateServo.attach();//pinnumber
-// //     gateServo.writeMicroseconds(GATE_CLOSED); // assuming we have the default as closed 
-// // }
+void gateServoInit() {
+    gateServo.attach(32); 
+    gateServo.writeMicroseconds(GATE_CLOSED);
+}
 
-// // void gateServoCollect() {
-// //     gateServo.writeMicroseconds(GATE_OPEN); //open to collect
-// // }
+void gateServoOpen() {
+   gateServo.writeMicroseconds(GATE_OPEN);
+}
 
-// // void gateServoReset() {
-// //     gateServo.writeMicroseconds(GATE_CLOSED); // close gate to reset
-// // }
+void gateServoReset() {
+    gateServo.writeMicroseconds(GATE_CLOSED);
+}

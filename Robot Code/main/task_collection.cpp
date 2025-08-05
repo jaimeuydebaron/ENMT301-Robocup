@@ -26,7 +26,7 @@ bool handleRealWeight() {
     case REAL_STAGE_WAIT_AFTER_COLLECT: 
     {
       if (millis() - actionStartTime >= 1000) {
-        collectionServoReset();
+        collectionServoReset();   
         actionStartTime = millis();
         realStage = REAL_STAGE_DONE;
       }
@@ -130,4 +130,3 @@ void handleWeightCollection() {
     currentState = STATE_DRIVE;
   }
 }
- 

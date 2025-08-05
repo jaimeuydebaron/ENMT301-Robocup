@@ -145,27 +145,27 @@ void handleObstacleNavigation() {
     switch (currentDriveState) {
         case STATE_FORWARD:
             driveForward();
-            // Serial.print("\n DRIVE: FORWARD");
+            Serial.print("\n DRIVE: FORWARD");
             break;
         case STATE_FORWARD_LEFT:
             driveForwardLeft();
-            // Serial.print("\n DRIVE: FRONT LEFT");
+            Serial.print("\n DRIVE: FRONT LEFT");
             break;
         case STATE_FORWARD_RIGHT:
             driveForwardRight();
-            // Serial.print("\n DRIVE: FRONT RIGHT");
+            Serial.print("\n DRIVE: FRONT RIGHT");
             break;
         case STATE_TURN_LEFT:
             turnLeft();
-            // Serial.print("\n DRIVE: LEFT");
+            Serial.print("\n DRIVE: LEFT");
             break;
         case STATE_TURN_RIGHT:
             turnRight();
-            // Serial.print("\n DRIVE: RIGHT");
+            Serial.print("\n DRIVE: RIGHT");
             break;
         case STATE_REVERSE:
             driveBackward();
-            // Serial.print("\n DRIVE: BACK");
+            Serial.print("\n DRIVE: BACK");
             break;
     }
 }

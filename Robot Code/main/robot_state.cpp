@@ -10,8 +10,13 @@
 #include "inductive_sensor.h"
 #include "task_collection.h"
 #include "colour_sensor.h"
+#include "task_deposit.h"
+
+bool hasReturnBase = false;
 
 system_state_t currentState = STATE_INITIAL_WAIT;
+
+colour_sensor_reading_t baseColorReading;
 
 void stateMachineExecute() {
 
@@ -19,7 +24,8 @@ void stateMachineExecute() {
     case STATE_INITIAL_WAIT: {
       Serial.print("START");
       delay(3000);
-      getInitialColourSensor();
+      getColourSensor();
+      baseColorReading = currentColourReading;
       collectionServoReset();
       currentState = STATE_DRIVE;
       break;
@@ -35,14 +41,10 @@ void stateMachineExecute() {
         // Serial.print("No Weight Detected");
       }
 
-      // Update if we are at home base
-      bool homeBaseDetected = getHomeBaseDetection();
-
-      if (homeBaseDetected) {
-        Serial.println("Home Base Detected");
+      if (isHomeBase(baseColorReading) && !hasReturnBase) {
         currentState = STATE_HOME_BASE;
-      } else {
-        // Serial.println("No Home Base Detected");
+      } else if (!(isHomeBase(baseColorReading))) {
+        hasReturnBase = false;
       }
 
       break;
@@ -53,12 +55,19 @@ void stateMachineExecute() {
       break;
     }
 
-    // case STATE_WEIGHT_COLLECTED:
-    //   //what to do woth weight
-    //   break;
+    case STATE_WEIGHT_COLLECTED: 
+      //what to do woth weight
+      break;
 
     case STATE_HOME_BASE: {
-      Serial.println("HOME BASE HOME BASE HOME BASE");
+      // Serial.println("HOME BASE HOME BASE HOME BASE");
+      disposeWeight();
+      hasReturnBase = true;
+      if (deposit_stage == CLOSING) {
+        deposit_stage = IDLE;
+        currentState = STATE_DRIVE;
+      }
+      
       break;
     }
     default:

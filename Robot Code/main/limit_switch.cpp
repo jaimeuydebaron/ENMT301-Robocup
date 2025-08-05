@@ -90,5 +90,5 @@ void readLimitSwitch()
 
 bool isLimitSwitchedClosed() 
 {
-  return limit_switch_io.digitalRead(SX1509_AIO0) == LOW;
+  return bAIO0 == LOW;
 }

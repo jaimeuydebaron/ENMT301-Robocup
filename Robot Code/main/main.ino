@@ -15,11 +15,12 @@
 #include "collection_servo.h"
 #include "limit_switch.h"
 #include "colour_sensor.h"
+#include "gate_servo.h"
  
 // Constants
 #define TICK_FREQUENCY_HZ 1000
 
-#define STATE_MACHINE_FREQUENCY_HZ 100
+#define STATE_MACHINE_FREQUENCY_HZ 10
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
 #define LIMIT_SWITCH_FREQUENCY_HZ 10
 #define COLOUR_SENSOR_FREQUENCY_HZ 10
@@ -57,6 +58,7 @@ void setup() {
   collectionServoInit();
   initLimitSwitch();
   initColourSensor();
+  gateServoInit();
 }
 
 void loop() {

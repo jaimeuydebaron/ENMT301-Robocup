@@ -16,7 +16,7 @@ void initColourSensor();
 
 void getInitColourSensor();
 
-void getColourSensor();
+bool getColourSensor();
 
 bool isHomeBase();
 #endif // COLOUR_SENSOR_H

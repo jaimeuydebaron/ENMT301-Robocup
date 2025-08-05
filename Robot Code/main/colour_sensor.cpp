@@ -63,54 +63,74 @@ void getInitColourSensor()
   baseReading.clear = clear;
 }
 
-void getColourSensor() 
-{
+bool getColourSensor() {
+  static unsigned long lastRequestTime = 0;
+  static bool readingInProgress = false;
 
-  tcs.setInterrupt(false);      // turn on LED
+  if (!readingInProgress) {
+    tcs.setInterrupt(false);  // Turn on LED
+    lastRequestTime = millis();
+    readingInProgress = true;
+    return false;  // Start read — not ready yet
+  }
 
-  delay(1000);  // takes 50ms to read 
-  
-  tcs.getRawData(&red, &green, &blue, &clear);
+  if (millis() - lastRequestTime >= 60) {  // Enough time has passed (sensor needs ~50ms)
+    tcs.getRawData(&red, &green, &blue, &clear);
+    tcs.setInterrupt(true);  // Turn off LED
 
-  tcs.setInterrupt(true);  // turn off LED
+    // Normalize
+    uint32_t sum = clear;
+    if (sum == 0) sum = 1;  // prevent divide by zero
 
+    r = red; r /= sum;
+    g = green; g /= sum;
+    b = blue; b /= sum;
+    r *= 256; g *= 256; b *= 256;
 
-  // Figure out some basic hex code for visualization
-  uint32_t sum = clear;
+    currentColourReading.red = (int)r;
+    currentColourReading.green = (int)g;
+    currentColourReading.blue = (int)b;
+    currentColourReading.clear = clear;
 
-  r = red; r /= sum;
-  g = green; g /= sum;
-  b = blue; b /= sum;
-  r *= 256; g *= 256; b *= 256;
+    readingInProgress = false;
 
-  currentColourReading.red = (int)r;
-  currentColourReading.green = (int)g;
-  currentColourReading.blue = (int)b;
-  currentColourReading.clear = clear;
-  isHomeBase();
-  Serial.print("\n");
-  
-  Serial.print("RED:\t"); Serial.print(currentColourReading.red, HEX);
-  Serial.print("\tGREEN:\t"); Serial.print(currentColourReading.green, HEX);
-  Serial.print("\tBLUE:\t"); Serial.print(currentColourReading.blue, HEX);
-  Serial.println();
+    Serial.print("Raw: R="); Serial.print(red);
+    Serial.print(" G="); Serial.print(green);
+    Serial.print(" B="); Serial.print(blue);
+    Serial.print(" C="); Serial.println(clear);
+
+    Serial.print("Normalized RGB: ");
+    Serial.print(currentColourReading.red, HEX); Serial.print(" ");
+    Serial.print(currentColourReading.green, HEX); Serial.print(" ");
+    Serial.println(currentColourReading.blue, HEX);
+
+    return true;  // Reading ready
+  }
+
+  return false;  // Still waiting
 }
+
+#include <math.h>
 
 bool isHomeBase() 
 {
+  int dr = baseReading.red - currentColourReading.red;
+  int dg = baseReading.green - currentColourReading.green;
+  int db = baseReading.blue - currentColourReading.blue;
 
-  if (abs(baseReading.red - currentColourReading.red) < COLOUR_TOLERANCE && 
-      abs(baseReading.green - currentColourReading.green) < COLOUR_TOLERANCE && 
-      abs(baseReading.blue - currentColourReading.blue) < COLOUR_TOLERANCE) {
+  float distance = sqrt(dr*dr + dg*dg + db*db);
 
+  Serial.print("RGB Distance: ");
+  Serial.println(distance);
 
+  if (distance < COLOUR_TOLERANCE) {
     homebase_detected = true;
     Serial.println("Home base detected");
-  
   } else {
     homebase_detected = false;
     Serial.println("Home base not detected");
   }
+
   return homebase_detected;
 }
 

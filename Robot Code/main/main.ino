@@ -74,10 +74,10 @@ void loop() {
     limitSwitchNextRun += LIMIT_SWITCH_PERIOD_TICKS;
   }
 
-  if (currentTick > colourSensorNextRun) {
-    getColourSensor();
-    colourSensorNextRun += COLOUR_SENSOR_PERIOD_TICKS;
-  }
+  // if (currentTick > colourSensorNextRun) {
+  //   getColourSensor();
+  //   colourSensorNextRun += COLOUR_SENSOR_PERIOD_TICKS;
+  // }
 
   
   if (currentTick > stateMachineNextRun) {

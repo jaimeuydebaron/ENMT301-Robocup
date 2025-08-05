@@ -9,6 +9,8 @@
 #include "limit_switch.h"
 #include "inductive_sensor.h"
 #include "task_collection.h"
+#include "colour_sensor.h"
+#include "task_homebase.h"
 
 system_state_t currentState = STATE_INITIAL_WAIT;
 
@@ -34,8 +36,17 @@ void stateMachineExecute() {
         Serial.print("No Weight Detected");
       }
 
+      // Every 2 seconds, check and print homebase status
+      static unsigned long lastHomebaseCheck = 0;
+      if (millis() - lastHomebaseCheck >= 2000) {
+        lastHomebaseCheck = millis();
+        
+        getColourSensor();  // trigger isHomeBase() 
+        isHomeBase();  // Check if homebase is detected
+      }
+
       break;
-    }
+}
 
     case STATE_WEIGHT_DETECTED: {
       handleWeightCollection();

@@ -14,13 +14,18 @@ typedef enum {
   FAKE_STAGE_DONE
 } FakeWeightStage;
 
+
+bool isHandleingWeightDone();
+
+void resetWeightHandling();
+
 bool handleRealWeight();
 
 bool handleFakeWeight();
 
 void handleWeightCollection();
 
-bool isHandleingWeightDone();
+
 
 
 #endif

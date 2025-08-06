@@ -19,6 +19,15 @@ bool isHandleingWeightDone() {
   return weightHandled;
 }
 
+void resetWeightHandling() {
+  realStage = REAL_STAGE_COLLECT;
+  fakeStage = FAKE_STAGE_BACKWARD;
+  isHandlingWeight = false;
+  weightHandled = false; // If you have an UNKNOWN or default value
+  actionStartTime = 0;
+}
+
+
 bool handleRealWeight() {
   switch (realStage) {
     case REAL_STAGE_COLLECT:
@@ -133,6 +142,7 @@ void handleWeightCollection() {
     Serial.println("Weight handling complete");
     isHandlingWeight = false;
     currentState = STATE_DRIVE;
+    weightHandled = true;
   }
 
 }

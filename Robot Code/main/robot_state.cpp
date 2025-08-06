@@ -36,6 +36,7 @@ void stateMachineExecute() {
 
       if (isLimitSwitchedClosed()) {
         Serial.print("Weight Detected");
+        resetWeightHandling();
         currentState = STATE_WEIGHT_DETECTED;
       } else {
         // Serial.print("No Weight Detected");

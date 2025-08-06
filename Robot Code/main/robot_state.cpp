@@ -52,6 +52,10 @@ void stateMachineExecute() {
 
     case STATE_WEIGHT_DETECTED: {
       handleWeightCollection();
+      if (isHandleingWeightDone()) {
+        resetNav();
+        currentState = STATE_DRIVE;
+      }
       break;
     }
 

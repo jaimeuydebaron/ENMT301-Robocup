@@ -20,7 +20,7 @@ bool handleFakeWeight();
 
 void handleWeightCollection();
 
-
+bool isHandleingWeightDone();
 
 
 #endif

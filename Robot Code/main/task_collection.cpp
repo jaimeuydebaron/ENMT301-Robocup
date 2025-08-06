@@ -13,6 +13,12 @@ unsigned long actionStartTime = 0;
 
 bool isHandlingWeight = false;
 
+bool weightHandled = false;
+
+bool isHandleingWeightDone() {
+  return weightHandled;
+}
+
 bool handleRealWeight() {
   switch (realStage) {
     case REAL_STAGE_COLLECT:
@@ -42,7 +48,6 @@ bool handleRealWeight() {
       break;
     }
   }
-
   return false;  // Still running
 }
 
@@ -109,7 +114,7 @@ void handleWeightCollection() {
 
       default:
         Serial.println("Unknown Weight Type");
-        currentState = STATE_DRIVE;
+        weightHandled = true;
         break;
     }
     return;  // Exit early; let next loop cycle handle it
@@ -129,9 +134,5 @@ void handleWeightCollection() {
     isHandlingWeight = false;
     currentState = STATE_DRIVE;
   }
-<<<<<<< HEAD
+
 }
-=======
-}
- 
->>>>>>> 500666d24f9e7530d9844bf57392d9a63ac09468

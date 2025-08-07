@@ -3,15 +3,15 @@
 #define DRIVEMOTOR_H
 
 // Initializes the drive motor system
-void driveMotorInit();
+void initDriveMotor();
 
 // Functions to control the drive motors
 void driveForward();              // Drives the robot forward
 void driveBackward();             // Drives the robot backward
 void turnRight();                // Turns the robot right
 void turnLeft();                 // Turns the robot left
-void driveFrontLeft();           // Drives the robot forward left
-void driveFrontRight();          // Drives the robot forward right
+void driveForwardLeft();           // Drives the robot forward left
+void driveForwardRight();          // Drives the robot forward right
 
 // Stops the drive motors
 void stopMotors();

@@ -1,14 +1,14 @@
-#include "VL53Module.h"
+#include "sensor.h"
 #include <Servo.h>
 
 Servo rightMotor, leftMotor;
-#define FULL_SPEED_ANTCLK_WISE 1050
-#define FULL_SPEED_CLK_WISE 1950
+#define FULL_SPEED_ANTCLK_WISE 1100
+#define FULL_SPEED_CLK_WISE 1990
 
-#define HALF_SPEED_ANTCLK_WISE 1275
-#define HALF_SPEED_CLK_WISE 1725
+#define HALF_SPEED_ANTCLK_WISE 1240
+#define HALF_SPEED_CLK_WISE 1850
 
-void driveMotorInit() {
+void initDriveMotor() {
   rightMotor.attach(0);  // Right wheel
   leftMotor.attach(1);   // Left wheel
 }
@@ -33,14 +33,14 @@ void turnLeft() {
   leftMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
 }
 
-void driveFrontLeft() {
-  rightMotor.writeMicroseconds(HALF_SPEED_CLK_WISE);
-  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
-}
-
-void driveFrontRight() {
+void driveForwardLeft() {
   rightMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
   leftMotor.writeMicroseconds(HALF_SPEED_ANTCLK_WISE);
+}
+
+void driveForwardRight() {
+  rightMotor.writeMicroseconds(HALF_SPEED_CLK_WISE);
+  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
 }
 
 void stopMotors() {

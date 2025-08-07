@@ -1,6 +1,4 @@
-// A time triggered kernel 
-
-// Includes
+  // Includes
 #include <Arduino.h>
 
 #include <Wire.h>
@@ -10,26 +8,39 @@
 #include <Servo.h>
 
 
-#include "StateMachine.h"
-#include "VL53Module.h"
-#include "DriveMotor.h"
-//#include "CollectionServo.h"
+#include "task_navigation.h"
 
-// Declare tick definitions
+#include "robot_state.h"
+#include "sensor.h"
+#include "drive_motor.h"
+#include "led.h"
+#include "collection_servo.h"
+#include "limit_switch.h"
+#include "colour_sensor.h"
+#include "gate_servo.h"
+ 
+// Constants
 #define TICK_FREQUENCY_HZ 1000
 
-#define STATE_MACHINE_FREQUENCY_HZ 10
+#define STATE_MACHINE_FREQUENCY_HZ 100
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
+#define LIMIT_SWITCH_FREQUENCY_HZ 10
+#define COLOUR_SENSOR_FREQUENCY_HZ 10
 
 #define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define DRIVE_SENSORS_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
+#define LIMIT_SWITCH_PERIOD_TICKS (TICK_FREQUENCY_HZ/LIMIT_SWITCH_FREQUENCY_HZ)
+#define COLOUR_SENSOR_PERIOD_TICKS (TICK_FREQUENCY_HZ/COLOUR_SENSOR_FREQUENCY_HZ)
 
+
+// Change millis to get tick
 #define getTick millis
-
 
 static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
-
+static uint limitSwitchNextRun;
+static uint colourSensorNextRun;
+unsigned long loopEnd = 0;
 
 void setup() {
   // Set initial tick
@@ -38,26 +49,50 @@ void setup() {
   // Set next run times
   stateMachineNextRun = currentTick + STATE_MACHINE_PERIOD_TICKS;
   checkDriveSensorsNextRun = currentTick + DRIVE_SENSORS_PERIOD_TICKS;
- 
+  limitSwitchNextRun = currentTick + LIMIT_SWITCH_PERIOD_TICKS;
+  colourSensorNextRun = currentTick + COLOUR_SENSOR_PERIOD_TICKS;
+  
   // Initialize modules
-  VL53ModuleInit();
-  driveMotorInit();
-// collectionServoInit();
+  initLED();
+  initVL53Module();
+  initDriveMotor();
+  initCollectionServo();
+  initLimitSwitch();
+  initColourSensor();
+  gateServoInit();
+  initNav();
 }
 
 void loop() {
-  // Get the current tick
+  //unsigned long loopStart = loopEnd;
   unsigned long currentTick = getTick(); 
-  // Update the VL53 sensors and drive motor based on the current tick
+  
   if (currentTick > checkDriveSensorsNextRun) {
     VL53ModuleUpdate();
     checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;
   }
+
+  if (currentTick > limitSwitchNextRun) {
+    readLimitSwitch();
+    limitSwitchNextRun += LIMIT_SWITCH_PERIOD_TICKS;
+  }
+
+  if (currentTick > colourSensorNextRun) {
+    getColourSensor();
+    colourSensorNextRun += COLOUR_SENSOR_PERIOD_TICKS;
+  }
   
-  // Execute the state machine logic at the defined frequency
   if (currentTick > stateMachineNextRun) {
     stateMachineExecute();
+    //unsigned long t1 = getTick();
+    // Serial.print("State Machine Update duration (ms): ");
+    // Serial.println(t1 - currentTick);
     stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
   }
-  delay(1); // Small delay to prevent busy-waiting, adjust as necessary
+
+  loopEnd = getTick();
+  //unsigned long loopDuration = loopEnd - loopStart;
+  // Serial.print("Loop Duration duration (ms): ");
+  // Serial.println(loopDuration);
+  delay(1);
 }

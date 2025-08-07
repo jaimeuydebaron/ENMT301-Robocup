@@ -5,10 +5,11 @@ Adafruit_TCS34725 tcs = Adafruit_TCS34725(TCS34725_INTEGRATIONTIME_50MS, TCS3472
 
 void setup() 
 {
-  Serial.begin(9600);
+  Serial.begin(115200);
+  Wire1.begin();
   Serial.println("Color View Test!");
 
-  if (tcs.begin()) 
+  if (tcs.begin(TCS34725_ADDRESS, &Wire1)) 
   {
     Serial.println("Found sensor");
   } else 

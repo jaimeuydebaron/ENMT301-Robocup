@@ -9,7 +9,7 @@ Servo collectionServo;
 #define SERVO_RESET 700
 #define SERVO_COLLECT 1600
 
-void collectionServoInit() {   
+void initCollectionServo() {   
   collectionServo.attach(33);
   collectionServo.writeMicroseconds(SERVO_RESET);  // Set to reset position
 }

@@ -6,7 +6,6 @@ typedef enum {
     FAKE_WEIGHT
 } weight_type_t;
 
-
 extern weight_type_t weightType;
 
 weight_type_t getInductiveSensor();

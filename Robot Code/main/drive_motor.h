@@ -3,7 +3,7 @@
 #define DRIVEMOTOR_H
 
 // Initializes the drive motor system
-void driveMotorInit();
+void initDriveMotor();
 
 // Functions to control the drive motors
 void driveForward();              // Drives the robot forward

@@ -8,7 +8,7 @@ Servo rightMotor, leftMotor;
 #define HALF_SPEED_ANTCLK_WISE 1240
 #define HALF_SPEED_CLK_WISE 1850
 
-void driveMotorInit() {
+void initDriveMotor() {
   rightMotor.attach(0);  // Right wheel
   leftMotor.attach(1);   // Left wheel
 }

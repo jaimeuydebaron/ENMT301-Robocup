@@ -2,16 +2,16 @@
 
 // Private includes
 #include "task_navigation.h"
-#include "drive_motor.h"
-#include "collection_servo.h"
-#include "sensor.h"
-#include "led.h"
-#include "limit_switch.h"
-#include "inductive_sensor.h"
 #include "task_collection.h"
-#include "colour_sensor.h"
 #include "task_deposit.h"
 
+#include "drive_motor.h"
+#include "collection_servo.h"
+#include "led.h"
+#include "sensor.h"
+#include "inductive_sensor.h"
+#include "colour_sensor.h"
+#include "limit_switch.h"
 bool hasReturnBase = false;
 
 system_state_t currentState = STATE_INITIAL_WAIT;
@@ -47,9 +47,8 @@ void stateMachineExecute() {
       } else if (!(isHomeBase(baseColorReading))) {
         hasReturnBase = false;
       }
-
       break;
-}
+    }
 
     case STATE_WEIGHT_DETECTED: {
       handleWeightCollection();

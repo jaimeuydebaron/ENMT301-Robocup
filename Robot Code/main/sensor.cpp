@@ -20,7 +20,7 @@ VL53L0X sensorsL0[sensorCountL0];
 VL53L1X sensorsL1[sensorCountL1];      
 
 
-void VL53ModuleInit() {
+void initVL53Module() {
   Serial.begin(115200);
   drive_sensor_io.begin(SX1509_ADDRESS);
 

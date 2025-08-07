@@ -56,7 +56,6 @@ void obstacleAvoidanceLeft() {
     }
 }
 
-
 void wallFollowingLeft() {
     if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
         || sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD 

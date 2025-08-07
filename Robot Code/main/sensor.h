@@ -26,7 +26,7 @@ extern sensor_readings_t sensorReading;
 
 // Function declarations
 
-void VL53ModuleInit();
+void initVL53Module();
 
 void VL53ModuleUpdate();
 

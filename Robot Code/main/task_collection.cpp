@@ -1,8 +1,9 @@
 #include "task_collection.h"
+
 #include "drive_motor.h"
 #include "collection_servo.h"
-#include "robot_state.h"
 #include "inductive_sensor.h"
+#include <Arduino.h>
 
 RealWeightStage realStage = REAL_STAGE_COLLECT;
 FakeWeightStage fakeStage = FAKE_STAGE_BACKWARD;
@@ -141,7 +142,6 @@ void handleWeightCollection() {
   if (done) {
     Serial.println("Weight handling complete");
     isHandlingWeight = false;
-    currentState = STATE_DRIVE;
     weightHandled = true;
   }
 

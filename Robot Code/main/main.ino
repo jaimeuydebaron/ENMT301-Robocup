@@ -7,10 +7,12 @@
 #include <SparkFunSX1509.h>
 #include <Servo.h>
 
+
+#include "task_navigation.h"
+
 #include "robot_state.h"
 #include "sensor.h"
 #include "drive_motor.h"
-#include "task_navigation.h"
 #include "led.h"
 #include "collection_servo.h"
 #include "limit_switch.h"
@@ -49,15 +51,16 @@ void setup() {
   checkDriveSensorsNextRun = currentTick + DRIVE_SENSORS_PERIOD_TICKS;
   limitSwitchNextRun = currentTick + LIMIT_SWITCH_PERIOD_TICKS;
   colourSensorNextRun = currentTick + COLOUR_SENSOR_PERIOD_TICKS;
+  
   // Initialize modules
   initLED();
-  VL53ModuleInit();
-  driveMotorInit();
-  initNav();
-  collectionServoInit();
+  initVL53Module();
+  initDriveMotor();
+  initCollectionServo();
   initLimitSwitch();
   initColourSensor();
   gateServoInit();
+  initNav();
 }
 
 void loop() {
@@ -91,6 +94,5 @@ void loop() {
   //unsigned long loopDuration = loopEnd - loopStart;
   // Serial.print("Loop Duration duration (ms): ");
   // Serial.println(loopDuration);
-
   delay(1);
 }

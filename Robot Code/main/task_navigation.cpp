@@ -30,7 +30,7 @@ void resetNav() {
 }
 
 // Update the navigation state based on obstacle sensor info
-void updateObstacleState() {
+void updateNavigationState() {
     // resetLED();
     if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
         wallFollowingLeft();
@@ -142,12 +142,12 @@ void performTurn(NavigationState direction, unsigned long durationMs) {
 }
 
 // Perform action based on the current navigation state
-void handleObstacleNavigation() {
+void handleNavigation() {
     if (isTurning) {
         // Continue turn until timeout finishes
       performTurn(currentDriveState, (turnStartTime + duration) - millis());  // duration doesn't matter here
     } else {
-        updateObstacleState(); // Only update if not turning
+        updateNavigationState(); // Only update if not turning
     }
     switch (currentDriveState) {
         case STATE_FORWARD:

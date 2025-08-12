@@ -20,19 +20,23 @@ extern bool isTurning;
 
 // Function declarations
 void initNav();
+
 void resetNav();
-void updateObstacleState();
+
+void updateNavigationState();
 
 // Wall following nav using left wall
 void obstacleAvoidanceLeft();
+
 void wallFollowingLeft();
 
 // Wall following nav using right wall
 void obstacleAvoidanceRight();
+
 void wallFollowingRight();
 
 void performTurn(NavigationState direction, unsigned long durationMs);
 
-void handleObstacleNavigation();
+void handleNavigation();
 
 #endif // TASK_NAVIGATION_H

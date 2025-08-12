@@ -22,7 +22,7 @@ void stateMachineExecute() {
 
   switch (currentState) {
     case STATE_INITIAL_WAIT: {
-      Serial.print("START");
+      Serial.print("START");  
       delay(3000);
       getColourSensor();
       baseColorReading = currentColourReading;
@@ -32,7 +32,7 @@ void stateMachineExecute() {
     }
 
     case STATE_DRIVE: {
-      handleObstacleNavigation();  
+      handleNavigation();  
 
       if (isLimitSwitchedClosed()) {
         Serial.print("Weight Detected");

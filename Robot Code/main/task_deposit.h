@@ -17,6 +17,9 @@ extern bool actionInProgress;
 extern unsigned long actionStartTime;
 extern unsigned long actionDuration;
 
+// Counter for number of times returned to base
+extern int returnBaseCount;
+
 // Declare the functions
 void disposeWeight();
 void performAction(DepositStage stage, unsigned long durationMs, void (*actionFunc)());

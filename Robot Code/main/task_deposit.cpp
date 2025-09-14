@@ -10,11 +10,13 @@ DepositStage currentDepositStage = IDLE;
 bool actionInProgress = false;
 unsigned long depositActionStartTime = 0;
 unsigned long actionDuration = 0;
+int returnBaseCount = 0;
 
 void disposeWeight() {
-    switch (currentDepositStage) {
+    if (returnBaseCount > 0) {
+        switch (currentDepositStage) {
         case IDLE:
-            performAction(TURNING, 500, turnRight);
+            performAction(TURNING, 1500, turnRight);
             if (!actionInProgress) {
                 stopMotors();
                 currentDepositStage = WAITING;
@@ -36,6 +38,7 @@ void disposeWeight() {
 
         default:
             break;
+        }   
     }
 }
 

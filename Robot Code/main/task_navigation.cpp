@@ -1,4 +1,5 @@
 #include "task_navigation.h"
+#include "task_deposit.h"
 #include "drive_motor.h"
 #include "sensor.h"
 #include "led.h"
@@ -32,11 +33,19 @@ void resetNav() {
 // Update the navigation state based on obstacle sensor info
 void updateNavigationState() {
     // resetLED();
-    if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
-        wallFollowingLeft();
+    if (returnBaseCount % 2 == 0) {
+        if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
+            wallFollowingLeft();
+        } else {
+            obstacleAvoidanceLeft();
+        }
     } else {
-        obstacleAvoidanceLeft();
-    } 
+        if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
+            wallFollowingRight();
+        } else {
+            obstacleAvoidanceRight();
+        }
+    }
     // Serial.print("\nWALL SENSING: TRUE");
 }
 
@@ -75,9 +84,10 @@ void wallFollowingLeft() {
         } else {
             if (sensorReading.leftSensor > WALL_DETECTION_UPPER_THRESHOLD) {
                 currentDriveState = STATE_FORWARD_LEFT;
-                } else if (sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD && sensorReading.leftSensor > WALL_DETECTION_LOWER_THRESHOLD) {
+                } else if (sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD && 
+                    sensorReading.leftSensor > WALL_DETECTION_LOWER_THRESHOLD) {
                     currentDriveState = STATE_FORWARD;
-                } else if (sensorReading.leftSensor < 400) {
+                } else if (sensorReading.leftSensor < WALL_DETECTION_LOWER_THRESHOLD) {
                     currentDriveState = STATE_FORWARD_RIGHT;
                 }
         }

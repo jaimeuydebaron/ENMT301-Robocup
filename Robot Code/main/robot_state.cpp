@@ -44,6 +44,7 @@ void stateMachineExecute() {
 
       if (isHomeBase(baseColorReading) && !hasReturnBase) {
         currentState = STATE_HOME_BASE;
+        returnBaseCount++;
       } else if (!(isHomeBase(baseColorReading))) {
         hasReturnBase = false;
       }
@@ -67,14 +68,14 @@ void stateMachineExecute() {
       // Serial.println("HOME BASE HOME BASE HOME BASE");
       disposeWeight();
       hasReturnBase = true;
-      if (currentDepositStage == CLOSING) {
+      if (currentDepositStage == CLOSING || returnBaseCount == 0) {
         currentDepositStage = IDLE;
         resetNav();
         currentState = STATE_DRIVE;
       }
-      
       break;
     }
+    
     default:
       break;
   }

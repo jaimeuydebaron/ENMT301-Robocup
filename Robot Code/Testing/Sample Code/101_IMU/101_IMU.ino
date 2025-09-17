@@ -3,6 +3,7 @@
 #include <Adafruit_BNO055.h>
 #include <utility/imumaths.h>
 
+
 /* This driver uses the Adafruit unified sensor library (Adafruit_Sensor),
    which provides a common 'type' for sensor data and some helper functions.
 
@@ -32,23 +33,22 @@ uint16_t BNO055_SAMPLERATE_DELAY_MS = 100;
 
 // Check I2C device address and correct line below (by default address is 0x29 or 0x28)
 //                                   id, address
-Adafruit_BNO055 bno = Adafruit_BNO055(55, 0x28);
+Adafruit_BNO055 bno(55, 0x28, &Wire1);
 
-void setup(void)
-{
+void setup() {
+  Wire1.begin();          // init the alternate I2C bus
   Serial.begin(115200);
-  Serial.println("Orientation Sensor Test"); Serial.println("");
-
-  /* Initialise the sensor */
-  if (!bno.begin())
-  {
-    /* There was a problem detecting the BNO055 ... check your connections */
-    Serial.print("Ooops, no BNO055 detected ... Check your wiring or I2C ADDR!");
+  if (!bno.begin()) {
+    Serial.println("No BNO055 detected on Wire1. Check wiring & address.");
     while (1);
   }
 
-  delay(1000);
+delay(1000);
 }
+
+
+
+
 
 void loop(void)
 {

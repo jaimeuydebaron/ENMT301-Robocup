@@ -81,7 +81,7 @@ void loop() {
     getColourSensor();
     colourSensorNextRun += COLOUR_SENSOR_PERIOD_TICKS;
   }
-  
+   
   if (currentTick > stateMachineNextRun) {
     stateMachineExecute();
     //unsigned long t1 = getTick();

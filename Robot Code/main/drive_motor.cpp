@@ -1,12 +1,12 @@
-#include "sensor.h"
+#include "drive_motor.h"
 #include <Servo.h>
 
 Servo rightMotor, leftMotor;
-#define FULL_SPEED_ANTCLK_WISE 1100
+#define FULL_SPEED_ANTCLK_WISE 1010
 #define FULL_SPEED_CLK_WISE 1990
 
-#define HALF_SPEED_ANTCLK_WISE 1240
-#define HALF_SPEED_CLK_WISE 1850
+#define HALF_SPEED_ANTCLK_WISE 1200
+#define HALF_SPEED_CLK_WISE 1800
 
 void initDriveMotor() {
   rightMotor.attach(0);  // Right wheel

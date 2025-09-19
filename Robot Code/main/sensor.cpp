@@ -70,6 +70,10 @@ obstacle_info_t getObstacleInfo() {
   return obstacleInfo;
 }
 
+sensor_readings_t getSensorReadings() {
+  return sensorReading;
+}
+
 void VL53ModuleUpdate() {
   sensorReading.rightSensor = sensorsL1[0].readRangeContinuousMillimeters();
   sensorReading.rightMidSensor = sensorsL0[0].readRangeContinuousMillimeters();

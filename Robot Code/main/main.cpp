@@ -18,6 +18,7 @@
 #include "limit_switch.h"
 #include "colour_sensor.h"
 #include "gate_servo.h"
+#include "display.h"
  
 // Constants
 #define TICK_FREQUENCY_HZ 1000
@@ -26,11 +27,14 @@
 #define DRIVE_SENSORS_FREQUENCY_HZ 10
 #define LIMIT_SWITCH_FREQUENCY_HZ 10
 #define COLOUR_SENSOR_FREQUENCY_HZ 10
+#define DISPLAY_FREQUENCY_HZ 10
 
 #define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define DRIVE_SENSORS_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define LIMIT_SWITCH_PERIOD_TICKS (TICK_FREQUENCY_HZ/LIMIT_SWITCH_FREQUENCY_HZ)
 #define COLOUR_SENSOR_PERIOD_TICKS (TICK_FREQUENCY_HZ/COLOUR_SENSOR_FREQUENCY_HZ)
+#define DISPLAY_PERIOD_TICKS (TICK_FREQUENCY_HZ/DISPLAY_FREQUENCY_HZ)
+
 
 
 // Change millis to get tick
@@ -40,6 +44,7 @@ static uint stateMachineNextRun;
 static uint checkDriveSensorsNextRun;
 static uint limitSwitchNextRun;
 static uint colourSensorNextRun;
+static uint displayNextRun;
 unsigned long loopEnd = 0;
 
 void setup() {
@@ -51,6 +56,7 @@ void setup() {
   checkDriveSensorsNextRun = currentTick + DRIVE_SENSORS_PERIOD_TICKS;
   limitSwitchNextRun = currentTick + LIMIT_SWITCH_PERIOD_TICKS;
   colourSensorNextRun = currentTick + COLOUR_SENSOR_PERIOD_TICKS;
+  displayNextRun = currentTick + DISPLAY_PERIOD_TICKS;
   
   // Initialize modules
   initLED();
@@ -61,6 +67,7 @@ void setup() {
   initColourSensor();
   gateServoInit();
   initNav();
+  displayInit();
 }
 
 void loop() {
@@ -82,6 +89,11 @@ void loop() {
     colourSensorNextRun += COLOUR_SENSOR_PERIOD_TICKS;
   }
    
+  if (currentTick > displayNextRun) {
+    displayUpdate();
+    displayNextRun += DISPLAY_PERIOD_TICKS;
+  }
+
   if (currentTick > stateMachineNextRun) {
     stateMachineExecute();
     //unsigned long t1 = getTick();

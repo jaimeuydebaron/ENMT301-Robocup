@@ -144,5 +144,9 @@ void handleWeightCollection() {
     isHandlingWeight = false;
     weightHandled = true;
   }
+}
 
+
+void stopCollection() {
+  collectionServoClose  ();
 }

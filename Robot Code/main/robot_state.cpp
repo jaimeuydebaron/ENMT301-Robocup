@@ -38,8 +38,6 @@ void stateMachineExecute() {
         Serial.print("Weight Detected");
         resetWeightHandling();
         currentState = STATE_WEIGHT_DETECTED;
-      } else {
-        // Serial.print("No Weight Detected");
       }
 
       if (isHomeBase(baseColorReading) && !hasReturnBase) {
@@ -59,11 +57,21 @@ void stateMachineExecute() {
       }
       break;
     }
+    
 
-    case STATE_WEIGHT_COLLECTED: 
-      //what to do woth weight
+    case STATE_WEIGHT_PRESENT: {
+      handleWeightCollection();
+      if (isHandleingWeightDone()) {
+        resetNav();
+        currentState = STATE_DRIVE;
+      }
       break;
+    }
 
+    case STATE_NO_COLLECTION: {
+      stopCollection();
+      break;
+    }
     case STATE_HOME_BASE: {
       // Serial.println("HOME BASE HOME BASE HOME BASE");
       disposeWeight();

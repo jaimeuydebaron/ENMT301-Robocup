@@ -47,7 +47,15 @@ static uint colourSensorNextRun;
 static uint displayNextRun;
 unsigned long loopEnd = 0;
 
+// Define switch 3 button
+#define SWITCH3_PIN 20
+bool startButton = false;
+bool schedulerStarted = false;
+
 void setup() {
+
+
+
   // Set initial tick
   unsigned long currentTick = getTick();
 
@@ -71,40 +79,76 @@ void setup() {
 }
 
 void loop() {
-  //unsigned long loopStart = loopEnd;
-  unsigned long currentTick = getTick(); 
-  
-  if (currentTick > checkDriveSensorsNextRun) {
-    VL53ModuleUpdate();
-    checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;
+
+  startButton = digitalRead(SWITCH3_PIN);
+
+  // If button pressed once, latch scheduler on
+  if (startButton == HIGH && !schedulerStarted) {
+    schedulerStarted = true;
   }
 
-  if (currentTick > limitSwitchNextRun) {
-    readLimitSwitch();
-    limitSwitchNextRun += LIMIT_SWITCH_PERIOD_TICKS;
+  // Only run scheduler if it has been started
+  if (schedulerStarted) {
+    unsigned long currentTick = getTick(); 
+    
+    if (currentTick > checkDriveSensorsNextRun) {
+      VL53ModuleUpdate();
+      checkDriveSensorsNextRun += DRIVE_SENSORS_PERIOD_TICKS;
+    }
+
+    if (currentTick > limitSwitchNextRun) {
+      readLimitSwitch();
+      limitSwitchNextRun += LIMIT_SWITCH_PERIOD_TICKS;
+    }
+
+    if (currentTick > colourSensorNextRun) {
+      getColourSensor();
+      colourSensorNextRun += COLOUR_SENSOR_PERIOD_TICKS;
+    }
+    
+    if (currentTick > displayNextRun) {
+      displayUpdate();
+      displayNextRun += DISPLAY_PERIOD_TICKS;
+    }
+
+    if (currentTick > stateMachineNextRun) {
+      stateMachineExecute();
+      // unsigned long t1 = getTick();
+      // Serial.print("State Machine Update duration (ms): ");
+      // Serial.println(t1 - currentTick);
+      stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
+    }
+
+    loopEnd = getTick();
+    // unsigned long loopDuration = loopEnd - loopStart;
+    // Serial.print("Loop Duration duration (ms): ");
+    // Serial.println(loopDuration);
   }
 
-  if (currentTick > colourSensorNextRun) {
-    getColourSensor();
-    colourSensorNextRun += COLOUR_SENSOR_PERIOD_TICKS;
-  }
-   
-  if (currentTick > displayNextRun) {
-    displayUpdate();
-    displayNextRun += DISPLAY_PERIOD_TICKS;
-  }
-
-  if (currentTick > stateMachineNextRun) {
-    stateMachineExecute();
-    //unsigned long t1 = getTick();
-    // Serial.print("State Machine Update duration (ms): ");
-    // Serial.println(t1 - currentTick);
-    stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
-  }
-
-  loopEnd = getTick();
-  //unsigned long loopDuration = loopEnd - loopStart;
-  // Serial.print("Loop Duration duration (ms): ");
-  // Serial.println(loopDuration);
   delay(1);
 }
+
+// #include "Arduino.h"
+// #include "Servo.h"
+
+// Servo myServoA, myServoB;
+
+// void setup() {
+//   // put your setup code here, to run once:
+//   Serial.begin(9600);
+//   Serial.println("Hello, World!");
+
+//   Servo myServo;
+//   myServoA.attach(0); // Attach the servo to pin 9
+//   myServoB.attach(1); // Attach the servo to pin 9
+// }
+
+// void loop() {
+//   // put your main code here, to run repeatedly:
+//   myServoA.write(1800); // Set the servo to 90 degrees
+//   myServoB.write(1200); // Set the servo to 90 degrees
+//   delay(1000);        // Wait for a second
+//   myServoA.write(1500);  // Set the servo to 0 degrees
+//   myServoB.write(1500);  // Set the servo to 0 degrees
+//   delay(1000);        // Wait for a second
+// }

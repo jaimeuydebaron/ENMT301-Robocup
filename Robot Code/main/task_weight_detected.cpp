@@ -16,13 +16,8 @@ void handleWeightDetected() {
         if (weightInfo.weightLeft || weightInfo.weightRight) {
             resetNav();
             resetSearch();
-            driveBackward();
-            delay(1000);
-            turnRight();
-            delay(1000);
-            stopMotors();
+            //IDK
             weightSensor = 1;
-            delay(500); 
             stopMotors();
             currentDriveState = STATE_DEPOSIT;
         }

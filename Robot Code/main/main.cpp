@@ -135,20 +135,17 @@ void loop() {
 
 // void setup() {
 //   // put your setup code here, to run once:
-//   Serial.begin(9600);
-//   Serial.println("Hello, World!");
 
-//   Servo myServo;
-//   myServoA.attach(0); // Attach the servo to pin 9
-//   myServoB.attach(1); // Attach the servo to pin 9
+//   myServoA.attach(0); // Attach the servo to pin 0
+//   myServoB.attach(1); // Attach the servo to pin 1
 // }
 
 // void loop() {
 //   // put your main code here, to run repeatedly:
-//   myServoA.write(1800); // Set the servo to 90 degrees
-//   myServoB.write(1200); // Set the servo to 90 degrees
-//   delay(1000);        // Wait for a second
-//   myServoA.write(1500);  // Set the servo to 0 degrees
-//   myServoB.write(1500);  // Set the servo to 0 degrees
-//   delay(1000);        // Wait for a second
+//   myServoA.writeMicroseconds(1950); // Set the servo to 90 degrees
+//   myServoB.writeMicroseconds(1050); // Set the servo to 90 degrees
+//   delay(200);        // Wait for a second
+//   myServoA.writeMicroseconds(1050);  // Set the servo to 0 degrees
+//   myServoB.writeMicroseconds(1950);  // Set the servo to 0 degrees
+//   delay(200);        // Wait for a second
 // }

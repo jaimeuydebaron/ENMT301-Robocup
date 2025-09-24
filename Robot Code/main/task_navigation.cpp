@@ -8,7 +8,7 @@ NavigationState currentDriveState = STATE_FORWARD;
 
 unsigned long lastWallDetectedTime;
 
-#define WATCHDOG_TIMEOUT 500 // 1 second
+#define WATCHDOG_TIMEOUT 1500 // 1 second
 
 #define WALL_DETECTION_UPPER_THRESHOLD 300
 #define WALL_DETECTION_LOWER_THRESHOLD 200

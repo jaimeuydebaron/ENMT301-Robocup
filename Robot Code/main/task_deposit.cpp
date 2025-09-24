@@ -25,6 +25,7 @@ void disposeWeight() {
 
         case WAITING:
             performAction(WAITING, 2000, gateServoOpen);
+            shakeMotors();
             if (!actionInProgress) {
                 gateServoReset();
                 currentDepositStage = CLOSING;

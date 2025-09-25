@@ -22,10 +22,10 @@ typedef struct {
 } sensor_readings_t;
 
 typedef struct {
-    bool topRighttSensor;
-    bool topLeftSensor;
-    bool bottomLeftSensor;
-    bool bottomRighttSensor;
+    int toprightRampSensor;
+    int topleftRampSensor;
+    int bottomleftWeightSensor;
+    int bottomrightWeightSensor;
 } weight_sensor_reading_t;
 
 

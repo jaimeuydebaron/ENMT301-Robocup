@@ -4,6 +4,7 @@
 #include "task_navigation.h"
 #include "task_collection.h"
 #include "task_deposit.h"
+#include "task_weight_finding.h"
 
 #include "drive_motor.h"
 #include "collection_servo.h"
@@ -34,6 +35,13 @@ void stateMachineExecute() {
     case STATE_DRIVE: {
       handleNavigation();  
 
+      if (isWeightdetected()) {
+        Serial.println("weight sensors active, ALIGN");
+        resetWeightHandling();
+        currentState = STATE_ALIGN;
+        break;
+      }
+
       if (isLimitSwitchedClosed()) {
         Serial.print("Weight Detected");
         resetWeightHandling();
@@ -51,6 +59,11 @@ void stateMachineExecute() {
       break;
     }
 
+    case STATE_ALIGN: {
+      handleWeightDetected();
+      break;
+    }
+
     case STATE_WEIGHT_DETECTED: {
       handleWeightCollection();
       if (isHandleingWeightDone()) {
@@ -59,6 +72,7 @@ void stateMachineExecute() {
       }
       break;
     }
+
 
     case STATE_WEIGHT_COLLECTED: 
       //what to do woth weight

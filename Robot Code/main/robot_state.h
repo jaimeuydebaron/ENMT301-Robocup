@@ -14,6 +14,7 @@
 typedef enum {
     STATE_INITIAL_WAIT,
     STATE_DRIVE,
+    STATE_ALIGN,
     STATE_WEIGHT_DETECTED,
     STATE_WEIGHT_COLLECTED,
     STATE_HOME_BASE // Potential to add more states such as STATE_RETURN_HOME when we have a navigation method that is able to return home

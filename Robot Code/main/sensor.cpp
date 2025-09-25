@@ -5,8 +5,9 @@
 
 obstacle_info_t obstacleInfo = {false, false, false, false};
 weight_info_t weightInfo = {false, false, false, false};
-sensor_readings_t sensorReading = {0, 0, 0, 0, 0, 0, 0, 0};
-int weightSensor = 0;
+sensor_readings_t sensorReading = {0, 0, 0, 0};
+weight_sensor_reading_t weightSensorReading = {0, 0, 0, 0};
+int weightSensor;
 
 // Constants
 static const byte SX1509_ADDRESS = 0x3F;
@@ -84,10 +85,10 @@ void VL53ModuleUpdate() {
   sensorReading.leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
   sensorReading.leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
 
-  weightSensorReading.bottomLeftSensor = sensorsL0[3].readRangeContinuousMillimeters();
-  weightSensorReading.bottomRightSensor = sensorsL0[2].readRangeContinuousMillimeters();
-  weightSensorReading.topLeftSensor = sensorsL1[3].readRangeContinuousMillimeters();
-  weightSensorReading.topRightSensor = sensorsL1[2].readRangeContinuousMillimeters();
+  weightSensorReading.bottomleftWeightSensor = sensorsL0[3].readRangeContinuousMillimeters();
+  weightSensorReading.bottomrightWeightSensor = sensorsL0[2].readRangeContinuousMillimeters();
+  weightSensorReading.topleftRampSensor = sensorsL1[3].readRangeContinuousMillimeters();
+  weightSensorReading.toprightRampSensor = sensorsL1[2].readRangeContinuousMillimeters();
 
   Serial.print("\nTRUE RIGHT: ");
   Serial.print(sensorReading.rightSensor);
@@ -100,26 +101,26 @@ void VL53ModuleUpdate() {
 
 
   Serial.print("\nTRUE BOTTOM LEFT WEIGHT: ");
-  Serial.print(sensorReading.bottomleftWeightSensor);
+  Serial.print(weightSensorReading.bottomleftWeightSensor);
 
   Serial.print("\nTRUE BOTTOM RIGHT WEIGHT: ");
-  Serial.print(sensorReading.bottomrightWeightSensor);
+  Serial.print(weightSensorReading.bottomrightWeightSensor);
   
   Serial.print("\nTRUE TOP LEFT RAMP: ");
-  Serial.print(sensorReading.topleftWeightSensor);
+  Serial.print(weightSensorReading.topleftRampSensor);
 
   Serial.print("\nTRUE TOP RIGHT RAMP: ");
-  Serial.println(sensorReading.toprightWeightSensor);
+  Serial.println(weightSensorReading.toprightRampSensor);
 
   obstacleInfo.obstacleRight = (sensorReading.rightSensor < OBSTACLE_THRESHOLD);
   obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < OBSTACLE_THRESHOLD);
   obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < OBSTACLE_THRESHOLD);
   obstacleInfo.obstacleLeft = (sensorReading.leftSensor < OBSTACLE_THRESHOLD);
 
-  weightInfo.weightLeft = (diffSensorReading.bottomLeftSensor < WEIGHT_THRESHOLD);
-  weightInfo.weightRight = (diffSensorReading.bottomRightSensor < WEIGHT_THRESHOLD);
-  weightInfo.rampLeft = (diffSensorReading.topLeftSensor < WEIGHT_THRESHOLD);
-  weightInfo.rampRight = (diffSensorReading.topRightSensor < WEIGHT_THRESHOLD);
+  weightInfo.weightLeft = (weightSensorReading.bottomleftWeightSensor < WEIGHT_THRESHOLD);
+  weightInfo.weightRight = (weightSensorReading.bottomrightWeightSensor < WEIGHT_THRESHOLD);
+  weightInfo.rampLeft = (weightSensorReading.topleftRampSensor < WEIGHT_THRESHOLD);
+  weightInfo.rampRight = (weightSensorReading.toprightRampSensor < WEIGHT_THRESHOLD);
   
 
   Serial.print("\nOBSTACLE_RIGHT: ");

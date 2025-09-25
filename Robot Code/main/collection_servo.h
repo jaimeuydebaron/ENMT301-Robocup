@@ -7,7 +7,6 @@ void collectionServoCollect(); // Collects an item using the servo
 
 void collectionServoReset(); // Resets the servo to its initial position
 
-void collectionServoClose() ; // 
 
 
 /*death and all his friend is a hit*/

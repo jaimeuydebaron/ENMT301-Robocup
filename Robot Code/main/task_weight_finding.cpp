@@ -6,15 +6,33 @@
 #include "led.h"
 #include "task_navigation.h"
 #include "task_deposit.h"
-/// some pesedo code below ( something like that)
+#include "robot_state.h"
 
-void handleWeightDetected()
-{
-    if (diffSensorReading.bottomRightSensor - diffSensorReading.bottomLeftSensor >= 50){
+static const int kAlignDeadband = 50;
+
+bool isWeightdetected() {
+    return ((weightInfo.weightLeft || weightInfo.weightRight) && (!weightInfo.rampLeft || !weightInfo.rampRight));
+}
+
+bool isAlignedOnWeight() {
+    const int diff = (int)weightSensorReading.bottomrightWeightSensor
+                   - (int)weightSensorReading.bottomleftWeightSensor;
+    return abs(diff) <= kAlignDeadband;
+}
+
+
+void handleWeightDetected() {
+    const int diff = (int)weightSensorReading.bottomrightWeightSensor
+                   - (int)weightSensorReading.bottomleftWeightSensor;
+
+    if (diff > kAlignDeadband) {
+        
         driveForwardLeft();
-    } else if (diffSensorReading.bottomRightSensor - diffSensorReading.bottomLeftSensor <= 50) {
+    } else if (diff < -kAlignDeadband) {
         driveForwardRight();
     } else {
-        driveForward();
+        Serial.println("Aligned on weight → WEIGHT_DETECTED");
+        currentState = STATE_DRIVE;
     }
 }
+

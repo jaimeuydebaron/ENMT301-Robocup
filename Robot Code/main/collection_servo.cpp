@@ -21,3 +21,7 @@ void collectionServoCollect() {
 void collectionServoReset() {
   collectionServo.writeMicroseconds(SERVO_RESET);  
 }
+
+void collectionServoClose() {
+  gateServo.writeMicroseconds(GATE_CLOSED);
+}

@@ -28,7 +28,6 @@ void resetWeightHandling() {
   actionStartTime = 0;
 }
 
-
 bool handleRealWeight() {
   switch (realStage) {
     case REAL_STAGE_COLLECT:

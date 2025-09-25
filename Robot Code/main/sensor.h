@@ -19,12 +19,15 @@ typedef struct {
     int rightMidSensor;
     int leftMidSensor;
     int leftSensor;
-
-    int bottomleftWeightSensor;
-    int bottomrightWeightSensor;
-    int topleftWeightSensor;
-    int toprightWeightSensor;
 } sensor_readings_t;
+
+typedef struct {
+    bool topRighttSensor;
+    bool topLeftSensor;
+    bool bottomLeftSensor;
+    bool bottomRighttSensor;
+} weight_sensor_reading_t;
+
 
 typedef struct {
     bool weightLeft;
@@ -36,6 +39,7 @@ typedef struct {
 
 extern obstacle_info_t obstacleInfo;
 extern sensor_readings_t sensorReading;
+extern weight_sensor_reading_t weightSensorReading;
 extern weight_info_t weightInfo;
 
 // Function declarations

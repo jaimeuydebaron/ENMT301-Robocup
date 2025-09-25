@@ -186,3 +186,7 @@ void handleNavigation() {
             break;
     }
 }
+
+void handleRamp() {
+  /* use the IMU, and if robot on ramp it would try to avoid*/
+}

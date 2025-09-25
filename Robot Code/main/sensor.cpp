@@ -1,5 +1,8 @@
 #include "sensor.h"
 
+#define OBSTACLE_THRESHOLD 300
+#define WEIGHT_THRESHOLD 600
+
 obstacle_info_t obstacleInfo = {false, false, false, false};
 weight_info_t weightInfo = {false, false, false, false};
 sensor_readings_t sensorReading = {0, 0, 0, 0, 0, 0, 0, 0};
@@ -81,11 +84,10 @@ void VL53ModuleUpdate() {
   sensorReading.leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
   sensorReading.leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
 
-  sensorReading.bottomleftWeightSensor = sensorsL0[3].readRangeContinuousMillimeters();
-  sensorReading.bottomrightWeightSensor = sensorsL0[2].readRangeContinuousMillimeters();
-
-  sensorReading.topleftWeightSensor = sensorsL1[3].readRangeContinuousMillimeters();
-  sensorReading.toprightWeightSensor = sensorsL1[2].readRangeContinuousMillimeters();
+  weightSensorReading.bottomLeftSensor = sensorsL0[3].readRangeContinuousMillimeters();
+  weightSensorReading.bottomRightSensor = sensorsL0[2].readRangeContinuousMillimeters();
+  weightSensorReading.topLeftSensor = sensorsL1[3].readRangeContinuousMillimeters();
+  weightSensorReading.topRightSensor = sensorsL1[2].readRangeContinuousMillimeters();
 
   Serial.print("\nTRUE RIGHT: ");
   Serial.print(sensorReading.rightSensor);
@@ -109,15 +111,15 @@ void VL53ModuleUpdate() {
   Serial.print("\nTRUE TOP RIGHT RAMP: ");
   Serial.println(sensorReading.toprightWeightSensor);
 
-  obstacleInfo.obstacleRight = (sensorReading.rightSensor < 400);
-  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 400);
-  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 400);
-  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 400);
+  obstacleInfo.obstacleRight = (sensorReading.rightSensor < OBSTACLE_THRESHOLD);
+  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < OBSTACLE_THRESHOLD);
+  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < OBSTACLE_THRESHOLD);
+  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < OBSTACLE_THRESHOLD);
 
-  weightInfo.weightLeft = (sensorReading.bottomleftWeightSensor < 400);
-  weightInfo.weightRight = (sensorReading.bottomrightWeightSensor < 400);
-  weightInfo.rampLeft = (sensorReading.topleftWeightSensor < 400);
-  weightInfo.rampRight = (sensorReading.toprightWeightSensor < 400);
+  weightInfo.weightLeft = (diffSensorReading.bottomLeftSensor < WEIGHT_THRESHOLD);
+  weightInfo.weightRight = (diffSensorReading.bottomRightSensor < WEIGHT_THRESHOLD);
+  weightInfo.rampLeft = (diffSensorReading.topLeftSensor < WEIGHT_THRESHOLD);
+  weightInfo.rampRight = (diffSensorReading.topRightSensor < WEIGHT_THRESHOLD);
   
 
   Serial.print("\nOBSTACLE_RIGHT: ");
@@ -137,7 +139,6 @@ void VL53ModuleUpdate() {
   Serial.print("\nRAMP_LEFT: ");
   Serial.print(weightInfo.rampLeft);
   Serial.print("\nRAMP_RIGHT: ");
-  Serial.println(weightInfo.rampRight);
-
-  
+  Serial.println(weightInfo.rampRight); 
 }
+

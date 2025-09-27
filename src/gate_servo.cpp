@@ -3,7 +3,7 @@
 
 Servo gateServo;
 
-#define GATE_OPEN 800//position
+#define GATE_OPEN 200//position
 #define GATE_CLOSED 1750//position 
 
 void gateServoInit() {

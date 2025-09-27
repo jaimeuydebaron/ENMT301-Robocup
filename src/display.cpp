@@ -22,10 +22,10 @@ void displayInit() {
   display.clearDisplay();
   
 
-  display.setTextSize(1);      // Normal 1:1 pixel scale
+  display.setTextSize(3);      // Normal 1:1 pixel scale
   display.setTextColor(SSD1306_WHITE); // Draw white text
   display.setCursor(0,0);     //
-  display.println(F("Hello, OLED!"));
+  display.println(F("SW3 to BEGIN!"));
   // Show the display buffer on the screen. You MUST call display() after
   // drawing commands to make them visible on screen!
   display.display();

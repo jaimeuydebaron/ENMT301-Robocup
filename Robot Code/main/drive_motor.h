@@ -12,7 +12,7 @@ void turnRight();                // Turns the robot right
 void turnLeft();                 // Turns the robot left
 void driveForwardLeft();           // Drives the robot forward left
 void driveForwardRight();          // Drives the robot forward right
-
+void shakeMotors();
 // Stops the drive motors
 void stopMotors();
 #endif // DRIVEMOTOR_H

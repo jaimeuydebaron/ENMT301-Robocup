@@ -2,6 +2,7 @@
 #include "drive_motor.h"
 #include "sensor.h"
 #include "led.h"
+#include "bluetooth.h"
 
 NavigationState currentDriveState = STATE_FORWARD;
 
@@ -141,38 +142,60 @@ void performTurn(NavigationState direction, unsigned long durationMs) {
     }
 }
 
-// Perform action based on the current navigation state
-void handleNavigation() {
-    if (isTurning) {
-        // Continue turn until timeout finishes
-      performTurn(currentDriveState, (turnStartTime + duration) - millis());  // duration doesn't matter here
-    } else {
-        updateNavigationState(); // Only update if not turning
-    }
-    switch (currentDriveState) {
-        case STATE_FORWARD:
-            driveForward();
-            Serial.print("\n DRIVE: FORWARD");
-            break;
-        case STATE_FORWARD_LEFT:
-            driveForwardLeft();
-            Serial.print("\n DRIVE: FRONT LEFT");
-            break;
-        case STATE_FORWARD_RIGHT:
-            driveForwardRight();
-            Serial.print("\n DRIVE: FRONT RIGHT");
-            break;
-        case STATE_TURN_LEFT:
-            turnLeft();
-            Serial.print("\n DRIVE: LEFT");
-            break;
-        case STATE_TURN_RIGHT:
-            turnRight();
-            Serial.print("\n DRIVE: RIGHT");
-            break;
-        case STATE_REVERSE:
-            driveBackward();
-            Serial.print("\n DRIVE: BACK");
-            break;
-    }
+bool weightSeen(void) {
+  const int bl = (int)weightSensorReading.bottomLeftSensor;
+  const int br = (int)weightSensorReading.bottomRightSensor;
+  return ((bl > 0 && bl < WEIGHT_SEEN_THRESHOLD) ||
+          (br > 0 && br < WEIGHT_SEEN_THRESHOLD));
 }
+
+void weightAlignAssist(void) {
+  
+  if (obstacleInfo.obstacleLeft ||
+      obstacleInfo.obstacleMidLeft ||
+      obstacleInfo.obstacleMidRight ||
+      obstacleInfo.obstacleRight) {
+    return;
+  }
+
+  const int bl = (int)weightSensorReading.bottomLeftSensor;
+  const int br = (int)weightSensorReading.bottomRightSensor;
+  const int diff = br - bl; 
+
+  if (diff > WEIGHT_ALIGN_DEADBAND) {
+    driveForwardRight();
+  } else if (diff < -WEIGHT_ALIGN_DEADBAND) {
+    driveForwardLeft();
+  } else {
+    driveForward();
+  }
+}
+
+
+void handleNavigation(void) {
+  if (isTurning) {
+    // Continue turn until timeout finishes
+    performTurn(currentDriveState, (turnStartTime + duration) - millis());
+  } else {
+    // Base navigation update first
+    updateNavigationState();
+    bluetooth_task();
+
+    if (currentDriveState == STATE_FORWARD && weightSeen()) {
+        weightAlignAssist();
+  
+      return;
+    }
+  }
+
+
+  switch (currentDriveState) {
+    case STATE_FORWARD:       driveForward();       break;
+    case STATE_FORWARD_LEFT:  driveForwardLeft();   break;  
+    case STATE_FORWARD_RIGHT: driveForwardRight();  break;  
+    case STATE_TURN_LEFT:     turnLeft();           break;
+    case STATE_TURN_RIGHT:    turnRight();          break;
+    case STATE_REVERSE:       driveBackward();      break;
+  }
+} // <— this closing brace was missing before
+

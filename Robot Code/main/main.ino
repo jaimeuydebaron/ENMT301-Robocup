@@ -18,6 +18,7 @@
 #include "limit_switch.h"
 #include "colour_sensor.h"
 #include "gate_servo.h"
+#include "bluetooth.h"
  
 // Constants
 #define TICK_FREQUENCY_HZ 1000
@@ -61,6 +62,7 @@ void setup() {
   initColourSensor();
   gateServoInit();
   initNav();
+  bluetooth_setup();
 }
 
 void loop() {

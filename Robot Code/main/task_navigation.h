@@ -1,7 +1,9 @@
 #ifndef TASK_NAVIGATION_H
 #define TASK_NAVIGATION_H
 
-// Declare the navigation states as an enum so it can be shared across files
+// -------------------------------
+// Navigation state (shared enum)
+// -------------------------------
 typedef enum {
   STATE_FORWARD,
   STATE_FORWARD_LEFT,
@@ -9,34 +11,44 @@ typedef enum {
   STATE_TURN_LEFT,
   STATE_TURN_RIGHT,
   STATE_REVERSE
-}NavigationState;
+} NavigationState;
 
-// Externally accessible current state variable
+// -------------------------------
+// Public nav status
+// -------------------------------
 extern NavigationState currentDriveState;
 
 extern unsigned long turnStartTime;
 extern unsigned long duration;
 extern bool isTurning;
 
-// Function declarations
-void initNav();
 
-void resetNav();
+#ifndef WEIGHT_SEEN_THRESHOLD
+#define WEIGHT_SEEN_THRESHOLD   370   
+#endif
 
-void updateNavigationState();
+#ifndef WEIGHT_ALIGN_DEADBAND
+#define WEIGHT_ALIGN_DEADBAND    150
+#endif
 
-// Wall following nav using left wall
-void obstacleAvoidanceLeft();
 
-void wallFollowingLeft();
+void initNav(void);
+void resetNav(void);
+void updateNavigationState(void);
 
-// Wall following nav using right wall
-void obstacleAvoidanceRight();
+void obstacleAvoidanceLeft(void);
+void wallFollowingLeft(void);
+void obstacleAvoidanceRight(void);
+void wallFollowingRight(void);
 
-void wallFollowingRight();
 
 void performTurn(NavigationState direction, unsigned long durationMs);
 
-void handleNavigation();
+
+void handleNavigation(void);
+
+bool weightSeen(void);
+void weightAlignAssist(void);
 
 #endif // TASK_NAVIGATION_H
+

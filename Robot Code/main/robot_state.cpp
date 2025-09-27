@@ -13,6 +13,7 @@
 #include "colour_sensor.h"
 #include "limit_switch.h"
 bool hasReturnBase = false;
+bool hasLeftBase = false;
 
 system_state_t currentState = STATE_INITIAL_WAIT;
 
@@ -35,20 +36,25 @@ void stateMachineExecute() {
       handleNavigation();  
 
       if (isLimitSwitchedClosed()) {
-        Serial.print("Weight Detected");
-        resetWeightHandling();
-        currentState = STATE_WEIGHT_DETECTED;
-      } else {
-        // Serial.print("No Weight Detected");
+          Serial.print("Weight Detected");
+          resetWeightHandling();
+          currentState = STATE_WEIGHT_DETECTED;
       }
 
-      if (isHomeBase(baseColorReading) && !hasReturnBase) {
-        currentState = STATE_HOME_BASE;
-      } else if (!(isHomeBase(baseColorReading))) {
-        hasReturnBase = false;
+      // Detect if robot has left base at least once
+      if (!isHomeBase(baseColorReading)) {
+          hasLeftBase = true;     // now robot is eligible to re-detect home later
+          hasReturnBase = false;  // reset base latch
+      }
+
+      // Only enter HOME BASE state if we have left at least once
+      if (isHomeBase(baseColorReading) && hasLeftBase && !hasReturnBase) {
+          currentState = STATE_HOME_BASE;
+          returnBaseCount++;
       }
       break;
-    }
+    } 
+
 
     case STATE_WEIGHT_DETECTED: {
       handleWeightCollection();
@@ -67,14 +73,14 @@ void stateMachineExecute() {
       // Serial.println("HOME BASE HOME BASE HOME BASE");
       disposeWeight();
       hasReturnBase = true;
-      if (deposit_stage == CLOSING) {
-        deposit_stage = IDLE;
+      if (currentDepositStage == CLOSING || returnBaseCount == 0) {
+        currentDepositStage = IDLE;
         resetNav();
         currentState = STATE_DRIVE;
       }
-      
       break;
     }
+    
     default:
       break;
   }

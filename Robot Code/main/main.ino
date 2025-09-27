@@ -7,8 +7,8 @@
 #include <SparkFunSX1509.h>
 #include <Servo.h>
 
-
 #include "task_navigation.h"
+#include "task_deposit.h"
 
 #include "robot_state.h"
 #include "sensor.h"

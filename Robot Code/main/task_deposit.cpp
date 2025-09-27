@@ -12,6 +12,7 @@ unsigned long depositActionStartTime = 0;
 unsigned long actionDuration = 0;
 int returnBaseCount = 0;
 
+
 void disposeWeight() {
     if (returnBaseCount > 0) {
         switch (currentDepositStage) {

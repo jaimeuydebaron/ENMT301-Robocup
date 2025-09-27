@@ -34,7 +34,6 @@ typedef struct {
     bool weightRight;
     bool rampLeft;
     bool rampRight;
-
 } weight_info_t;
 
 extern obstacle_info_t obstacleInfo;

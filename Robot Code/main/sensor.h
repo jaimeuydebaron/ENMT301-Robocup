@@ -25,8 +25,6 @@ extern obstacle_info_t obstacleInfo;
 extern sensor_readings_t sensorReading;
 
 // Function declarations
-obstacle_info_t getObstacleInfo();
-sensor_readings_t getSensorReadings();
 
 void initVL53Module();
 

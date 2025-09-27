@@ -1,15 +1,12 @@
-#include "drive_motor.h"
+#include "sensor.h"
 #include <Servo.h>
-#include "Arduino.h"
 
 Servo rightMotor, leftMotor;
-#define FULL_SPEED_ANTCLK_WISE 1010
+#define FULL_SPEED_ANTCLK_WISE 1100
 #define FULL_SPEED_CLK_WISE 1990
 
-#define HALF_SPEED_ANTCLK_WISE 1200
-#define HALF_SPEED_CLK_WISE 1800
-
-#define SHAKE_DELAY_MS 50
+#define HALF_SPEED_ANTCLK_WISE 1240
+#define HALF_SPEED_CLK_WISE 1850
 
 void initDriveMotor() {
   rightMotor.attach(0);  // Right wheel
@@ -51,13 +48,5 @@ void stopMotors() {
   leftMotor.writeMicroseconds(1500);   // Stop left motor
 }
 
-void shakeMotors() {
-  // put your main code here, to run repeatedly:
-  rightMotor.writeMicroseconds(FULL_SPEED_CLK_WISE); // Set the servo to 90 degrees
-  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE); // Set the servo to 90 degrees
-  delay(SHAKE_DELAY_MS);        // Wait for a second
-  rightMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);  // Set the servo to 0 degrees
-  leftMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);  // Set the servo to 0 degrees
-  delay(SHAKE_DELAY_MS);        // Wait for a second
-}
+
 

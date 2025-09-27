@@ -21,9 +21,16 @@ typedef struct {
     int leftSensor;
 } sensor_readings_t;
 
+typedef struct {
+    int topRightSensor;
+    int topLeftSensor;
+    int bottomRightSensor;
+    int bottomLeftSensor;
+} weight_sensor_readings_t;
+
 extern obstacle_info_t obstacleInfo;
 extern sensor_readings_t sensorReading;
-
+extern weight_sensor_readings_t weightSensorReading;
 // Function declarations
 
 void initVL53Module();
@@ -31,3 +38,4 @@ void initVL53Module();
 void VL53ModuleUpdate();
 
 #endif // SENSOR_H
+ 

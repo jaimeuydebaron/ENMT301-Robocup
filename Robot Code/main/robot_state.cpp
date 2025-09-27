@@ -41,6 +41,7 @@ void stateMachineExecute() {
       } else {
         // Serial.print("No Weight Detected");
       }
+      
 
       if (isHomeBase(baseColorReading) && !hasReturnBase) {
         currentState = STATE_HOME_BASE;
@@ -67,8 +68,8 @@ void stateMachineExecute() {
       // Serial.println("HOME BASE HOME BASE HOME BASE");
       disposeWeight();
       hasReturnBase = true;
-      if (deposit_stage == CLOSING) {
-        deposit_stage = IDLE;
+      if (currentDepositStage == CLOSING) {
+        currentDepositStage = IDLE;
         resetNav();
         currentState = STATE_DRIVE;
       }

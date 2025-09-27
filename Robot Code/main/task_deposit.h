@@ -3,26 +3,12 @@
 
 // Define the enum
 typedef enum {
-    TURNING,     
     IDLE,
     WAITING,
     CLOSING
-} DepositStage;
-
-// Make the stage variable accessible from other files
-extern DepositStage currentDepositStage;
-
-// Timing variables for non-blocking actions
-extern bool actionInProgress;
-extern unsigned long actionStartTime;
-extern unsigned long actionDuration;
-
-// Counter for number of times returned to base
-extern int returnBaseCount;
-
-// Declare the functions
+} deposit_stage_t;
+extern deposit_stage_t deposit_stage;
+// Declare the function
 void disposeWeight();
-void performAction(DepositStage stage, unsigned long durationMs, void (*actionFunc)());
 
 #endif
-

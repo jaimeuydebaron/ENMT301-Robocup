@@ -4,57 +4,26 @@
 #include "drive_motor.h"
 
 unsigned long gateOpenTime = 0;
-DepositStage currentDepositStage = IDLE;
-
-// Track action timing
-bool actionInProgress = false;
-unsigned long depositActionStartTime = 0;
-unsigned long actionDuration = 0;
-int returnBaseCount = 0;
+deposit_stage_t deposit_stage = IDLE;
 
 void disposeWeight() {
-    if (returnBaseCount > 0) {
-        switch (currentDepositStage) {
+    switch (deposit_stage) {
         case IDLE:
-            performAction(TURNING, 1500, turnRight);
-            if (!actionInProgress) {
-                stopMotors();
-                currentDepositStage = WAITING;
-            }
+            stopMotors();
+            gateServoOpen();
+            gateOpenTime = millis();
+            deposit_stage = WAITING;
             break;
 
         case WAITING:
-            performAction(WAITING, 2000, gateServoOpen);
-            shakeMotors();
-            if (!actionInProgress) {
+            if (millis() - gateOpenTime >= 2000) {
                 gateServoReset();
-                currentDepositStage = CLOSING;
+                deposit_stage = CLOSING;
             }
             break;
 
         case CLOSING:
-            // Sequence done
-            currentDepositStage = IDLE;
+            gateServoReset();
             break;
-
-        default:
-            break;
-        }   
-    }
-}
-
-void performAction(DepositStage stage, unsigned long durationMs, void (*actionFunc)())
-{
-    unsigned long now = millis();
-
-    if (!actionInProgress) {
-        // Start the action
-        actionFunc();                
-        depositActionStartTime = now;
-        actionDuration = durationMs;
-        actionInProgress = true;
-    } else if (now - depositActionStartTime >= actionDuration) {
-        // Action finished
-        actionInProgress = false;
     }
 }

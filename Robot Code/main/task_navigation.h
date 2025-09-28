@@ -26,6 +26,9 @@ void resetNav();
 void updateNavigationState();
 
 // Wall following nav using left wall
+
+void weightDetection();
+
 void obstacleAvoidanceLeft();
 
 void wallFollowingLeft();

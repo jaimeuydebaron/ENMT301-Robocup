@@ -57,13 +57,21 @@ void stateMachineExecute() {
 
 
     case STATE_WEIGHT_DETECTED: {
-      handleWeightCollection();
-      if (isHandleingWeightDone()) {
-        resetNav();
-        currentState = STATE_DRIVE;
-      }
-      break;
+        if (collectedWeightCount < MAX_WEIGHT_COLLECTIONS) {
+            handleWeightCollection();
+            if (isHandleingWeightDone()) {
+                resetNav();
+                currentState = STATE_DRIVE;
+            }
+        } else {
+            Serial.println("Max weight collections reached, skipping");
+            collectionServoCollect();
+            resetNav();
+            currentState = STATE_DRIVE;
+        }
+        break;
     }
+
 
     case STATE_WEIGHT_COLLECTED: 
       //what to do woth weight

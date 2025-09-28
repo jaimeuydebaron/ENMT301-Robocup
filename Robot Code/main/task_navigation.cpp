@@ -1,5 +1,6 @@
 #include "task_navigation.h"
 #include "task_deposit.h"
+#include "task_collection.h"
 #include "drive_motor.h"
 #include "sensor.h"
 #include "led.h"
@@ -9,13 +10,17 @@ NavigationState currentDriveState = STATE_FORWARD;
 
 unsigned long lastWallDetectedTime;
 
-#define NO_WALL_TIMEOUT 750 // 1 second
+#define NO_WALL_TIMEOUT 1500 // 1 second
 
 #define WALL_DETECTION_UPPER_THRESHOLD 300
 #define WALL_DETECTION_LOWER_THRESHOLD 200
 
-#define DIFFERENTIAL_SENSOR_THRESHOLD 200
-#define DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD 300
+#define DIFFERENTIAL_SENSOR_THRESHOLD 400
+#define DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD 350
+
+#define WEIGHT_TRIGGER_HOLD_MS         400   // must stay true this long before we trigger
+#define WEIGHT_RETRIGGER_COOLDOWN_MS  1800   // wait this long after any weight action
+
 
 unsigned long turnStartTime = 0;
 unsigned long duration = 0;
@@ -32,7 +37,12 @@ unsigned long conditionStartTick = 0;
 bool conditionStable = false;
 int lastConditionType = 0; // 0=none, 1=left, 2=right, 3=middle
 
-#define STABILITY_TICK_THRESHOLD 500
+unsigned long weightCondStartMs = 0;   // when the trigger condition first became true
+bool          weightCondLatched = false;
+unsigned long lastWeightActionMs = 0;  // when we last executed a weight turn/forward
+
+
+#define STABILITY_TICK_THRESHOLD 700
 
 void initNav() {
   lastWallDetectedTime = millis();
@@ -49,6 +59,64 @@ void resetNav() {
     conditionStartTick = 0;
     conditionStable = false;
     lastConditionType = 0;
+
+        // NEW
+    weightCondStartMs = 0;
+    weightCondLatched = false;
+    lastWeightActionMs = 0;
+}
+
+
+
+// Update the navigation state based on obstacle sensor info
+void updateNavigationState() {
+    // resetLED();
+    
+
+    bool looksLikeWeight =
+    ((leftError  > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomLeftSensor  < DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD) ||
+        (rightError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomRightSensor < DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD)) && (collectedWeightCount < MAX_WEIGHT_COLLECTIONS);
+
+    unsigned long nowMs = millis();
+    bool inCooldown = (nowMs - lastWeightActionMs) < WEIGHT_RETRIGGER_COOLDOWN_MS;
+
+    // Don’t trigger while turning or during cooldown
+    if (!isTurning && !inCooldown && looksLikeWeight) {
+        if (!weightCondLatched) {
+            weightCondLatched = true;
+            weightCondStartMs = nowMs;        // start hold timer
+        }
+        if ((nowMs - weightCondStartMs) >= WEIGHT_TRIGGER_HOLD_MS) {
+            // condition held long enough → do one detection, then stop
+            weightCondLatched = false;
+            weightDetection();
+            Serial.print("\nleftError: ");  Serial.print(leftError);
+            Serial.print(" rightError: ");  Serial.print(rightError);
+            return;
+        }
+    } else {
+        // condition went false OR we’re turning OR cooldown active → reset hold
+        weightCondLatched = false;
+    }
+
+    if (returnBaseCount % 2 == 0) {
+        if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
+            wallFollowingLeft();
+            // Serial.print("\nNOT FOLLOWING WEIGHTS");
+        } else {
+            obstacleAvoidanceLeft();
+            // Serial.print("\nNOT FOLLOWING WEIGHTS");
+        }
+    } else {
+        if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
+            wallFollowingRight();
+            // Serial.print("\nNOT FOLLOWING WEIGHTS");
+        } else {
+            obstacleAvoidanceRight();
+            // Serial.print("\nNOT FOLLOWING WEIGHTS");
+        }
+    }
+    // Serial.print("\nWALL SENSING: TRUE");
 }
 
 
@@ -92,14 +160,17 @@ void weightDetection() {
             switch (currentCondition) {
                 case 1: // Left
                     performTurn(STATE_TURN_LEFT, 500);
+                    lastWeightActionMs = millis();
                     Serial.print("\nWEIGHT DETECTED: LEFT");
                     break;
                 case 2: // Right
                     performTurn(STATE_TURN_RIGHT, 500);
+                    lastWeightActionMs = millis();
                     Serial.print("\nWEIGHT DETECTED: RIGHT");
                     break;
                 case 3: // Middle
                     performTurn(STATE_FORWARD, 1000);
+                    lastWeightActionMs = millis();
                     Serial.print("\nWEIGHT DETECTED: MIDDLE");
                     break;
             }
@@ -113,48 +184,9 @@ void weightDetection() {
     }
 }
 
-// Update the navigation state based on obstacle sensor info
-void updateNavigationState() {
-    // resetLED();
-    
-
-    leftError = abs(weightSensorReading.topLeftSensor - weightSensorReading.bottomLeftSensor);
-    rightError = abs(weightSensorReading.topRightSensor - weightSensorReading.bottomRightSensor);
-
-    if ((leftError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomLeftSensor < DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD)
-        || (rightError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomRightSensor < DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD)) {
-        weightDetection();
-        Serial.print("\nleftError: "); Serial.print(leftError);
-        Serial.print(" rightError: "); Serial.print(rightError);
-        return;
-    } 
-
-
-    if (returnBaseCount % 2 == 0) {
-        if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
-            wallFollowingLeft();
-            // Serial.print("\nNOT FOLLOWING WEIGHTS");
-        } else {
-            obstacleAvoidanceLeft();
-            // Serial.print("\nNOT FOLLOWING WEIGHTS");
-        }
-    } else {
-        if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
-            wallFollowingRight();
-            // Serial.print("\nNOT FOLLOWING WEIGHTS");
-        } else {
-            obstacleAvoidanceRight();
-            // Serial.print("\nNOT FOLLOWING WEIGHTS");
-        }
-    }
-    // Serial.print("\nWALL SENSING: TRUE");
-}
-
-
-
 void obstacleAvoidanceLeft() {
     if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
-        performTurn(STATE_TURN_RIGHT, 800);
+        currentDriveState = STATE_TURN_RIGHT;
     } else if (!obstacleInfo.obstacleMidLeft && obstacleInfo.obstacleMidRight) {
         currentDriveState = STATE_TURN_LEFT;
     } else {
@@ -163,7 +195,7 @@ void obstacleAvoidanceLeft() {
         } else if (!obstacleInfo.obstacleLeft && obstacleInfo.obstacleRight) {
             performTurn(STATE_TURN_LEFT, 500);
         } else {
-            performTurn(STATE_TURN_RIGHT, 500);
+            performTurn(STATE_TURN_RIGHT, 800);
         }
     }
 }
@@ -208,7 +240,7 @@ void obstacleAvoidanceRight() {
         } else if (!obstacleInfo.obstacleRight && obstacleInfo.obstacleLeft) {
             performTurn(STATE_TURN_RIGHT, 500);
         } else {
-            performTurn(STATE_TURN_LEFT, 500);
+            performTurn(STATE_TURN_LEFT, 800);
         }
     }
 }

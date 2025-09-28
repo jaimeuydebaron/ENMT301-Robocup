@@ -16,6 +16,10 @@ bool isHandlingWeight = false;
 
 bool weightHandled = false;
 
+int collectedWeightCount = 0;  // Global counter
+const int MAX_WEIGHT_COLLECTIONS = 2;
+
+
 bool isHandleingWeightDone() {
   return weightHandled;
 }
@@ -130,6 +134,12 @@ void handleWeightCollection() {
     return;  // Exit early; let next loop cycle handle it
   }
 
+  if (collectedWeightCount >= MAX_WEIGHT_COLLECTIONS) {
+    collectionServoCollect();      // lock servo in COLLECT
+    weightHandled = true;          // tell state machine we're done here
+    return;
+  }
+
   // In-progress weight handling
   bool done = false;
 
@@ -140,9 +150,28 @@ void handleWeightCollection() {
   }
 
   if (done) {
-    Serial.println("Weight handling complete");
-    isHandlingWeight = false;
-    weightHandled = true;
+      Serial.println("Weight handling complete");
+      isHandlingWeight = false;
+      weightHandled = true;
+
+      if (currentWeightType == REAL_WEIGHT) {
+          collectedWeightCount++;
+          Serial.print("Total collected: ");
+          Serial.println(collectedWeightCount);
+      }
+
+      if (collectedWeightCount >= MAX_WEIGHT_COLLECTIONS) {
+        collectionServoCollect();     
   }
 
+  }
+
+}
+
+void resetCollectedWeightCounter() {
+  collectedWeightCount = 0;
+  // re-enable weight handling next time STATE_DRIVE sees a weight
+  // also release the servo so it's ready to collect again
+  collectionServoReset();
+  Serial.println("Collected weight counter reset after shake.");
 }

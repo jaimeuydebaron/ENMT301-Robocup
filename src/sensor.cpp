@@ -2,7 +2,7 @@
 
 obstacle_info_t obstacleInfo = {false, false, false, false};
 sensor_readings_t sensorReading = {0, 0, 0, 0};
-int weightSensor;
+weight_sensor_readings_t weightSensorReading = {0, 0, 0, 0};
 
 // Constants
 static const byte SX1509_ADDRESS = 0x3F;
@@ -70,15 +70,16 @@ obstacle_info_t getObstacleInfo() {
   return obstacleInfo;
 }
 
-sensor_readings_t getSensorReadings() {
-  return sensorReading;
-}
-
 void VL53ModuleUpdate() {
   sensorReading.rightSensor = sensorsL1[0].readRangeContinuousMillimeters();
   sensorReading.rightMidSensor = sensorsL0[0].readRangeContinuousMillimeters();
   sensorReading.leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
   sensorReading.leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
+
+  weightSensorReading.topRightSensor = sensorsL1[3].readRangeContinuousMillimeters();
+  weightSensorReading.topLeftSensor = sensorsL1[2].readRangeContinuousMillimeters();
+  weightSensorReading.bottomRightSensor = sensorsL0[3].readRangeContinuousMillimeters();
+  weightSensorReading.bottomLeftSensor = sensorsL0[2].readRangeContinuousMillimeters();
 
   // Serial.print("\nTRUE RIGHT: ");
   // Serial.print(sensorReading.rightSensor);
@@ -94,6 +95,12 @@ void VL53ModuleUpdate() {
   obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 400);
   obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 400);
 
+  Serial.print("TOP RIGHT: "); Serial.print(weightSensorReading.topRightSensor);
+  Serial.print(" TOP LEFT: "); Serial.print(weightSensorReading.topLeftSensor);
+  Serial.print(" BOT RIGHT: "); Serial.print(weightSensorReading.bottomRightSensor);
+  Serial.print(" BOT LEFT: "); Serial.println(weightSensorReading.bottomLeftSensor);
+
+
   // Serial.print("\nOBSTICALE_RIGHT: ");
   // Serial.print(obstacleInfo.obstacleRight);
   // Serial.print("\nOBSTICALE_MID_RIGHT: ");
@@ -102,4 +109,6 @@ void VL53ModuleUpdate() {
   // Serial.print(obstacleInfo.obstacleMidLeft);
   // Serial.print("\nOBSTICALE_LEFT: ");
   // Serial.print(obstacleInfo.obstacleLeft);
+
+
 }

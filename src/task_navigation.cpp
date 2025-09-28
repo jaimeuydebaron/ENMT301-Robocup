@@ -3,6 +3,7 @@
 #include "drive_motor.h"
 #include "sensor.h"
 #include "led.h"
+#include "limit_switch.h"
 
 NavigationState currentDriveState = STATE_FORWARD;
 
@@ -13,10 +14,25 @@ unsigned long lastWallDetectedTime;
 #define WALL_DETECTION_UPPER_THRESHOLD 300
 #define WALL_DETECTION_LOWER_THRESHOLD 200
 
+#define DIFFERENTIAL_SENSOR_THRESHOLD 200
+#define DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD 300
+
 unsigned long turnStartTime = 0;
 unsigned long duration = 0;
 bool isTurning = false;
 
+int leftError = 0;
+int rightError = 0;
+int bottomError = 0;
+
+bool weightDetected = false;
+
+// Timer variables for condition stability (500+ ticks)
+unsigned long conditionStartTick = 0;
+bool conditionStable = false;
+int lastConditionType = 0; // 0=none, 1=left, 2=right, 3=middle
+
+#define STABILITY_TICK_THRESHOLD 500
 
 void initNav() {
   lastWallDetectedTime = millis();
@@ -28,6 +44,73 @@ void resetNav() {
     turnStartTime = 0;
     duration = 0;
     isTurning = false;
+    
+    // Reset weight detection timer variables
+    conditionStartTick = 0;
+    conditionStable = false;
+    lastConditionType = 0;
+}
+
+
+void weightDetection() {
+    // Calculate current sensor difference
+    bottomError = abs(weightSensorReading.bottomLeftSensor - weightSensorReading.bottomRightSensor);
+    Serial.print("\nbottomError: "); Serial.print(bottomError);
+    
+    // Determine current condition type
+    int currentCondition = 0; // 0=none, 1=left, 2=right, 3=middle
+    
+    if (bottomError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomLeftSensor > weightSensorReading.bottomRightSensor) {
+        currentCondition = 2; // Right side weight
+    } else if (bottomError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomLeftSensor < weightSensorReading.bottomRightSensor) {
+        currentCondition = 1; // Left side weight
+    } else if (bottomError <= DIFFERENTIAL_SENSOR_THRESHOLD) {
+        currentCondition = 3; // Middle weight
+    }
+    
+    unsigned long currentTick = millis();
+    
+    // Check if condition has changed
+    if (currentCondition != lastConditionType) {
+        // Condition changed, reset stability tracking
+        conditionStartTick = currentTick;
+        conditionStable = false;
+        lastConditionType = currentCondition;
+        Serial.print("\nCondition changed, resetting tick counter");
+        return;
+    }
+    
+    // Same condition - check if it's been stable long enough
+    if (currentCondition != 0 && !conditionStable) {
+        unsigned long ticksElapsed = currentTick - conditionStartTick;
+        
+        if (ticksElapsed > STABILITY_TICK_THRESHOLD) {
+            conditionStable = true;
+            Serial.print("\nCondition stable for "); Serial.print(ticksElapsed); Serial.print(" ticks, executing action");
+            
+            // Execute the appropriate action based on stable condition
+            switch (currentCondition) {
+                case 1: // Left
+                    performTurn(STATE_TURN_LEFT, 500);
+                    Serial.print("\nWEIGHT DETECTED: LEFT");
+                    break;
+                case 2: // Right
+                    performTurn(STATE_TURN_RIGHT, 500);
+                    Serial.print("\nWEIGHT DETECTED: RIGHT");
+                    break;
+                case 3: // Middle
+                    performTurn(STATE_FORWARD, 1000);
+                    Serial.print("\nWEIGHT DETECTED: MIDDLE");
+                    break;
+            }
+        } else {
+            Serial.print("\nWaiting for stability: ");
+            Serial.print(ticksElapsed);
+            Serial.print("/");
+            Serial.print(STABILITY_TICK_THRESHOLD);
+            Serial.print(" ticks");
+        }
+    }
 }
 
 // Update the navigation state based on obstacle sensor info
@@ -35,34 +118,39 @@ void updateNavigationState() {
     // resetLED();
     
 
-    // int leftError = abs(weightSensorReading.topLeftSensor - weightSensorReading.bottomLeftSensor);
-    // int rightError = abs(weightSensorReading.topRightSensor - weightSensorReading.bottomRightSensor);
+    leftError = abs(weightSensorReading.topLeftSensor - weightSensorReading.bottomLeftSensor);
+    rightError = abs(weightSensorReading.topRightSensor - weightSensorReading.bottomRightSensor);
 
-    // if (leftError > 200 || rightError > 200) {
-    //     // weightDetection();
-        
-    // }
+    if ((leftError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomLeftSensor < DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD)
+        || (rightError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomRightSensor < DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD)) {
+        weightDetection();
+        Serial.print("\nleftError: "); Serial.print(leftError);
+        Serial.print(" rightError: "); Serial.print(rightError);
+        return;
+    } 
 
 
     if (returnBaseCount % 2 == 0) {
         if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
             wallFollowingLeft();
+            // Serial.print("\nNOT FOLLOWING WEIGHTS");
         } else {
             obstacleAvoidanceLeft();
+            // Serial.print("\nNOT FOLLOWING WEIGHTS");
         }
     } else {
         if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
             wallFollowingRight();
+            // Serial.print("\nNOT FOLLOWING WEIGHTS");
         } else {
             obstacleAvoidanceRight();
+            // Serial.print("\nNOT FOLLOWING WEIGHTS");
         }
     }
     // Serial.print("\nWALL SENSING: TRUE");
 }
 
-void weightDetection() {
 
-}
 
 void obstacleAvoidanceLeft() {
     if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
@@ -177,27 +265,27 @@ void handleNavigation() {
     switch (currentDriveState) {
         case STATE_FORWARD:
             driveForward();
-            Serial.print("\n DRIVE: FORWARD");
+            // Serial.print("\n DRIVE: FORWARD");
             break;
         case STATE_FORWARD_LEFT:
             driveForwardLeft();
-            Serial.print("\n DRIVE: FRONT LEFT");
+            // Serial.print("\n DRIVE: FRONT LEFT");
             break;
         case STATE_FORWARD_RIGHT:
             driveForwardRight();
-            Serial.print("\n DRIVE: FRONT RIGHT");
+            // Serial.print("\n DRIVE: FRONT RIGHT");
             break;
         case STATE_TURN_LEFT:
             turnLeft();
-            Serial.print("\n DRIVE: LEFT");
+            // Serial.print("\n DRIVE: LEFT");
             break;
         case STATE_TURN_RIGHT:
             turnRight();
-            Serial.print("\n DRIVE: RIGHT");
+            // Serial.print("\n DRIVE: RIGHT");
             break;
         case STATE_REVERSE:
             driveBackward();
-            Serial.print("\n DRIVE: BACK");
+            // Serial.print("\n DRIVE: BACK");
             break;
     }
 }

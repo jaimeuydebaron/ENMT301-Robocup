@@ -19,7 +19,7 @@ unsigned long lastWallDetectedTime;
 #define DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD 350
 
 #define WEIGHT_TRIGGER_HOLD_MS         400   // must stay true this long before we trigger
-#define WEIGHT_RETRIGGER_COOLDOWN_MS  1800   // wait this long after any weight action
+#define WEIGHT_RETRIGGER_COOLDOWN_MS  1200   // wait this long after any weight action
 
 
 unsigned long turnStartTime = 0;

@@ -1,4 +1,4 @@
-  // Includes
+// Includes
 #include <Arduino.h>
 
 #include <Wire.h>
@@ -58,7 +58,6 @@ void setup() {
   initVL53Module();
   initDriveMotor();
   initCollectionServo();
-  initLimitSwitch();
   initColourSensor();
   gateServoInit();
   initNav();
@@ -98,3 +97,26 @@ void loop() {
   // Serial.println(loopDuration);
   delay(1);
 }
+
+// #include "Arduino.h"
+// #include "Servo.h"
+
+// Servo myServoA, myServoB;
+
+// void setup() {
+//   // put your setup code here, to run once:
+
+//   myServoA.attach(0); // Attach the servo to pin 0
+//   myServoB.attach(1); // Attach the servo to pin 1
+// }
+
+// void loop() {
+//   // put your main code here, to run repeatedly:
+//   myServoA.writeMicroseconds(1950); // Set the servo to 90 degrees
+//   myServoB.writeMicroseconds(1050); // Set the servo to 90 degrees
+//   delay(200);        // Wait for a second
+// //   myServoA.writeMicroseconds(1050);  // Set the servo to 0 degrees
+// //   myServoB.writeMicroseconds(1950);  // Set the servo to 0 degrees
+// //   delay(200);        // Wait for a second
+// }
+

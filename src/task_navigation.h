@@ -22,15 +22,13 @@ extern unsigned long turnStartTime;
 extern unsigned long duration;
 extern bool isTurning;
 
+typedef enum {
+  none,
+  left,
+  right
+} weight_location_t;
 
-#ifndef WEIGHT_SEEN_THRESHOLD
-#define WEIGHT_SEEN_THRESHOLD   370   
-#endif
-
-#ifndef WEIGHT_ALIGN_DEADBAND
-#define WEIGHT_ALIGN_DEADBAND    150
-#endif
-
+extern weight_location_t weightPosition;
 
 void initNav(void);
 void resetNav(void);
@@ -47,7 +45,7 @@ void performTurn(NavigationState direction, unsigned long durationMs);
 
 void handleNavigation(void);
 
-bool weightSeen(void);
+void weightSeen(void);
 void weightAlignAssist(void);
 
 #endif // TASK_NAVIGATION_H

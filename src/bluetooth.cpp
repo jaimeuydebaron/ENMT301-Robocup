@@ -30,8 +30,9 @@ void bluetooth_task() {
 
   // ---- Periodic Data Transmission ----
   if (millis() - lastSend > 1000) {
-    if (weightSeen()) {
-      BT.print("Weight Seen\n");
+    if (weightPosition != none) {
+      BT.print("Weight Seen:\n");
+      BT.print(weightPosition == left ? "Left\n" : "Right\n");
     } else {
       BT.print("No Weight\n");
     }

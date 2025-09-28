@@ -71,7 +71,7 @@ void setup() {
   initVL53Module();
   initDriveMotor();
   initCollectionServo();
-  initLimitSwitch();
+  // initLimitSwitch();
   initColourSensor();
   gateServoInit();
   initNav();

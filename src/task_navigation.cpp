@@ -14,7 +14,7 @@ unsigned long lastWallDetectedTime;
 #define WALL_DETECTION_LOWER_THRESHOLD 400
 #define WEIGHT_WALL_DIFF_THRESHOLD 100
 
-#define WEIGHT_SEEN_THRESHOLD   370   
+#define WEIGHT_DIFFERENCE_THRESHOLD   100   
 #define WEIGHT_ALIGN_DEADBAND    150
 
 unsigned long turnStartTime = 0;
@@ -146,18 +146,35 @@ void performTurn(NavigationState direction, unsigned long durationMs) {
     }
 }
 
-void weightSeen(void) {
-    const int bl = (int)weightSensorReading.bottomLeftSensor;
-    const int br = (int)weightSensorReading.bottomRightSensor;
-    const int tl = (int)weightSensorReading.topLeftSensor;
-    const int tr = (int)weightSensorReading.topRightSensor;
+// void weightSeen(void) {
+//     const int bl = (int)weightSensorReading.bottomLeftSensor;
+//     const int br = (int)weightSensorReading.bottomRightSensor;
+//     const int tl = (int)weightSensorReading.topLeftSensor;
+//     const int tr = (int)weightSensorReading.topRightSensor;
 
-    if (bl > 0 && bl < WEIGHT_SEEN_THRESHOLD && (tl - bl) > WEIGHT_WALL_DIFF_THRESHOLD) {
+//     if (bl > 0 && bl < WEIGHT_SEEN_THRESHOLD && (tl - bl) > WEIGHT_WALL_DIFF_THRESHOLD) {
+//         weightPosition = left;
+//     } else if (br > 0 && br < WEIGHT_SEEN_THRESHOLD && (tr - br) > WEIGHT_WALL_DIFF_THRESHOLD) {
+//         weightPosition = right;
+//     } else {
+//         weightPosition = none;
+//     }
+// }
+
+void weightSeen() {
+    // int error = abs(weightSensorReading.bottomLeftSensor - weightSensorReading.topRightSensor);
+    int leftError = abs(weightSensorReading.bottomLeftSensor - weightSensorReading.topLeftSensor);
+    int rightError = abs(weightSensorReading.bottomRightSensor - weightSensorReading.topRightSensor);
+
+    if (leftError > WEIGHT_DIFFERENCE_THRESHOLD && weightSensorReading.bottomLeftSensor < 1000) {
         weightPosition = left;
-    } else if (br > 0 && br < WEIGHT_SEEN_THRESHOLD && (tr - br) > WEIGHT_WALL_DIFF_THRESHOLD) {
+        Serial.println("Weight on Left");
+    } else if (rightError > WEIGHT_DIFFERENCE_THRESHOLD && weightSensorReading.bottomRightSensor < 1000) {
         weightPosition = right;
+        Serial.println("Weight on Right");
     } else {
         weightPosition = none;
+        Serial.print("No weight detected");
     }
 }
 
@@ -186,7 +203,7 @@ void weightAlignAssist(void) {
         currentDriveState = STATE_TURN_RIGHT;
     } else if (weightPosition == left) {
         currentDriveState = STATE_TURN_LEFT;
-    } else {
+    } else if (weightPosition == none) {
         currentDriveState = currentDriveState;
     }
 }
@@ -216,4 +233,3 @@ void handleNavigation(void) {
     case STATE_REVERSE:       driveBackward();      break;
   }
 }
-

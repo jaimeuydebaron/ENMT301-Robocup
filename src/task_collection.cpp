@@ -111,19 +111,19 @@ void handleWeightCollection() {
 
     switch (sensorReading) {
       case REAL_WEIGHT:
-        Serial.println("Real Weight Detected");
+        // Serial.println("Real Weight Detected");
         currentWeightType = REAL_WEIGHT;
         isHandlingWeight = true;
         break;
 
       case FAKE_WEIGHT:
-        Serial.println("Fake Weight Detected");
+        // Serial.println("Fake Weight Detected");
         currentWeightType = FAKE_WEIGHT;
         isHandlingWeight = true;
         break;
 
       default:
-        Serial.println("Unknown Weight Type");
+        // Serial.println("Unknown Weight Type");
         weightHandled = true;
         break;
     }
@@ -140,7 +140,7 @@ void handleWeightCollection() {
   }
 
   if (done) {
-    Serial.println("Weight handling complete");
+    // Serial.println("Weight handling complete");
     isHandlingWeight = false;
     weightHandled = true;
   }

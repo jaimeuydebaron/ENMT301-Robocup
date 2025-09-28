@@ -39,11 +39,12 @@ Distributed as-is; no warranty is given.
 // #include <SparkFunSX1509.h> // Include SX1509 library
 
 
-bool sensorValue; // Variable to hold the state of the AIO6 pin
+int sensorValue; // Variable to hold the state of the AIO6 pin
 
 void readLimitSwitch() 
 {
-  bool sensorValue = digitalRead(21); // Read the value from the sensor
+	// pinMode(34, INPUT);
+	sensorValue = digitalRead(21); // Read the value from the sensor
 //   Serial.print("\nLimit Switch State: ");
 //   Serial.println(sensorValue); // Print the value to the Serial Monitor
 }

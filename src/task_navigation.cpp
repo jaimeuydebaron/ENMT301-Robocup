@@ -67,11 +67,25 @@ unsigned long turnCount = 0;
 #define INFINITE_LOOP_TIMEOUT 10000 // 5 seconds of repeated turning
 #define MAX_TURNS_IN_PERIOD 3 // Max turns allowed in the timeout period
 
+// Add digital input pin definition
+#define NAVIGATION_SWITCH_PIN 14 // Change to your desired pin number
+
+// Add navigation preference variable
+bool useLeftWallFollowing = true; // Default preference
+bool initialNavigationSet = false; // Track if initial navigation has been determined
+
 // ---------------------------
 // Initialize navigation
 // ---------------------------
 void initNav() {
     lastWallDetectedTime = millis(); // Set initial wall detection timestamp
+    // Setup digital input pin
+    pinMode(NAVIGATION_SWITCH_PIN, INPUT_PULLUP);
+    
+    // Read initial navigation preference from digital input
+    // LOW = use left wall following, HIGH = use right wall following
+    useLeftWallFollowing = (digitalRead(NAVIGATION_SWITCH_PIN) == LOW);
+    initialNavigationSet = false; // Reset on init
 }
 
 // ---------------------------
@@ -89,6 +103,7 @@ void resetNav() {
     // Reset infinite loop prevention
     lastTurnTime = 0;
     turnCount = 0;
+    // Don't reset initialNavigationSet here - keep the preference
 }
 
 // ---------------------------
@@ -121,7 +136,6 @@ void triggerWeightOverride(drive_state_t direction, unsigned long durationMs) {
 // ---------------------------
 void updateNavigationState() {
 
-    Serial2.println(); // move to the next line after printing both
     // Read sensors
     obstacleInfo = getObstacleInfo();
     weightSensorReading = getWeightSensorReading();
@@ -170,22 +184,48 @@ void updateNavigationState() {
     } else {
         weightDetectionActive = false; // Reset if no weight
     }
-     // Wall following vs obstacle avoidance logic
-    if (returnBaseCount % 2 == 0) {
+    // ---------------------------
+    // Dynamic navigation based on digital input and return count
+    // ---------------------------
+    bool shouldUseLeft;
+    
+    // Set initial navigation preference once
+    if (!initialNavigationSet) {
+        useLeftWallFollowing = (digitalRead(NAVIGATION_SWITCH_PIN) == LOW);
+        initialNavigationSet = true;
+    }
+    
+    if (useLeftWallFollowing) {
+        // Normal preference: left on even, right on odd
+        shouldUseLeft = (returnBaseCount % 2 == 0);
+    } else {
+        // Reversed preference: right on even, left on odd
+        shouldUseLeft = (returnBaseCount % 2 != 0);
+    }
+
+    if (shouldUseLeft) {
         if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
             wallFollowingLeft();
             currentNavigationState = STATE_WALL_FOLLOW_LEFT;
+            wallFollowingMode = true;
+            obstacleAvoidanceMode = false;
         } else {
             obstacleAvoidanceLeft();
             currentNavigationState = STATE_OBSTACLE_AVOIDANCE_LEFT;
+            wallFollowingMode = false;
+            obstacleAvoidanceMode = true;
         }
     } else {
         if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
             wallFollowingRight();
             currentNavigationState = STATE_WALL_FOLLOW_RIGHT;
+            wallFollowingMode = true;
+            obstacleAvoidanceMode = false;
         } else {
             obstacleAvoidanceRight();
             currentNavigationState = STATE_OBSTACLE_AVOIDANCE_RIGHT;
+            wallFollowingMode = false;
+            obstacleAvoidanceMode = true;
         }
     }
 }

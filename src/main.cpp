@@ -175,3 +175,19 @@ void loop() {
 //   Serial.println(sensorValue); // Print the value to the Serial Monitor
 //   delay(100); // Wait for 100 milliseconds before reading again
 // }
+
+// #include "Arduino.h"
+
+// #define NAVIGATION_SWITCH_PIN 14 // Change to your desired pin number
+
+// void setup() {
+//   // put your setup code here, to run once:
+//   pinMode(NAVIGATION_SWITCH_PIN, INPUT_PULLUP);
+// }
+
+// void loop() {
+//   // put your main code here, to run repeatedly:
+//   int pinState = digitalRead(NAVIGATION_SWITCH_PIN);
+//   Serial.println(pinState); // Print the value to the Serial Monitor
+//   delay(100); // Wait for 100 milliseconds before reading again
+// }

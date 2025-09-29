@@ -20,11 +20,10 @@ system_state_t currentState = STATE_INITIAL_WAIT;
 colour_sensor_reading_t baseColorReading;
 
 void stateMachineExecute() {
-
   switch (currentState) {
     case STATE_INITIAL_WAIT: {
       Serial.print("START");  
-      delay(3000);
+      delay(1000);
       getColourSensor();
       baseColorReading = currentColourReading;
       collectionServoReset();
@@ -34,7 +33,7 @@ void stateMachineExecute() {
 
     case STATE_DRIVE: {
       handleNavigation();  
-
+      // updateLED();
       if (isLimitSwitchedClosed()) {
           Serial.print("Weight Detected");
           resetWeightHandling();
@@ -55,7 +54,6 @@ void stateMachineExecute() {
       break;
     } 
 
-
     case STATE_WEIGHT_DETECTED: {
         if (collectedWeightCount < MAX_WEIGHT_COLLECTIONS) {
             handleWeightCollection();
@@ -71,7 +69,6 @@ void stateMachineExecute() {
         }
         break;
     }
-
 
     case STATE_WEIGHT_COLLECTED: 
       //what to do woth weight

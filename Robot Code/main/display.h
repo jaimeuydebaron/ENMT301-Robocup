@@ -7,6 +7,7 @@
 
 void displayInit();
 void displayUpdate();
+void displayStart();
 int getFrontDistance();
 int getLeftDistance();
 int getRightDistance();

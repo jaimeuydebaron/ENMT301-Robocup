@@ -18,10 +18,10 @@ unsigned long lastWallDetectedTime;
 #define DIFFERENTIAL_SENSOR_THRESHOLD 400
 #define DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD 350
 
-#define WEIGHT_TRIGGER_HOLD_MS         200   // must stay true this long before we trigger
+#define WEIGHT_TRIGGER_HOLD_MS         100   // must stay true this long before we trigger
 #define WEIGHT_RETRIGGER_COOLDOWN_MS  1000   // wait this long after any weight action
 
-#define STABILITY_TICK_THRESHOLD 200
+#define STABILITY_TICK_THRESHOLD 10
 
 unsigned long turnStartTime = 0;
 unsigned long duration = 0;
@@ -32,6 +32,8 @@ int rightError = 0;
 int bottomError = 0;
 
 bool looksLikeWeight = false;
+
+bool weightDetected = false;
 
 // Timer variables for condition stability (500+ ticks)
 unsigned long conditionStartTick = 0;
@@ -90,6 +92,7 @@ void updateNavigationState() {
             // condition held long enough → do one detection, then stop
             weightCondLatched = false;
             weightDetection();
+            weightDetected = true;
             Serial.print("\nleftError: ");  Serial.print(leftError);
             Serial.print(" rightError: ");  Serial.print(rightError);
             return;
@@ -120,7 +123,7 @@ void updateNavigationState() {
 }
 
 bool getWeightDetected() {
-    return looksLikeWeight;
+    return weightDetected;;
 }   
 
 void weightDetection() {

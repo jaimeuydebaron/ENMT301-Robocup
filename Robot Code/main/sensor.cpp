@@ -70,6 +70,14 @@ obstacle_info_t getObstacleInfo() {
   return obstacleInfo;
 }
 
+weight_sensor_readings_t getWeightSensorReading() {
+  return weightSensorReading;
+}
+
+sensor_readings_t getSensorReading() {
+  return sensorReading;
+}
+
 void VL53ModuleUpdate() {
   
   // uint8_t xshutPinsL0[8] = {3, 4, 2, 5};
@@ -95,10 +103,10 @@ void VL53ModuleUpdate() {
   // Serial.print("\nTRUE LEFT: ");
   // Serial.println(sensorReading.leftSensor);
 
-  obstacleInfo.obstacleRight = (sensorReading.rightSensor < 400);
-  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 400);
-  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 400);
-  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 400);
+  obstacleInfo.obstacleRight = (sensorReading.rightSensor < 300);
+  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 300);
+  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 300);
+  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 300);
 
   Serial.print("\nTOP RIGHT: "); Serial.print(weightSensorReading.topRightSensor);
   Serial.print(" TOP LEFT: "); Serial.print(weightSensorReading.topLeftSensor);

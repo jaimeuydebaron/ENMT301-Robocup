@@ -3,14 +3,14 @@
 #include "Arduino.h"
 
 Servo rightMotor, leftMotor;
+#define LVL4_SPEED_ANTCLK_WISE 1100
+#define LVL4_SPEED_CLK_WISE 1900
+
 #define FULL_SPEED_ANTCLK_WISE 1010
 #define FULL_SPEED_CLK_WISE 1990
-
-#define SHAKE_FULL_SPEED_ANTCLK_WISE 1050
-#define SHAKE_FULL_SPEED_CLK_WISE 1950
 #define SHAKE_DELAY_MS 50
-#define HALF_SPEED_ANTCLK_WISE 1200
-#define HALF_SPEED_CLK_WISE 1800
+#define HALF_SPEED_ANTCLK_WISE 1300
+#define HALF_SPEED_CLK_WISE 1700
 
 
 
@@ -19,22 +19,42 @@ void initDriveMotor() {
   leftMotor.attach(1);   // Left wheel
 }
 
-void driveForward() {
+void driveFullForward() {
   rightMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
   leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
 }
 
-void driveBackward() {
+void driveFullBackward() {
   rightMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
   leftMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
 }
 
+void driveForward() {
+  rightMotor.writeMicroseconds(LVL4_SPEED_CLK_WISE);
+  leftMotor.writeMicroseconds(LVL4_SPEED_ANTCLK_WISE);
+}
+
+void driveBackward() {
+  rightMotor.writeMicroseconds(LVL4_SPEED_ANTCLK_WISE);
+  leftMotor.writeMicroseconds(LVL4_SPEED_CLK_WISE);
+}
+
 void turnRight() {
-  rightMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
-  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
+  rightMotor.writeMicroseconds(LVL4_SPEED_ANTCLK_WISE);
+  leftMotor.writeMicroseconds(LVL4_SPEED_ANTCLK_WISE);
 }
 
 void turnLeft() {
+  rightMotor.writeMicroseconds(LVL4_SPEED_CLK_WISE);
+  leftMotor.writeMicroseconds(LVL4_SPEED_CLK_WISE);
+}
+
+void fullTurnRight() {
+  rightMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
+  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
+} 
+
+void fullTurnLeft() {
   rightMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
   leftMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
 }

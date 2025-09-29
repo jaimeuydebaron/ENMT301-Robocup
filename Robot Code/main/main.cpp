@@ -7,35 +7,37 @@
 #include <SparkFunSX1509.h>
 #include <Servo.h>
 
-
 #include "task_navigation.h"
-
 #include "robot_state.h"
 #include "sensor.h"
 #include "drive_motor.h"
-#include "led.h"
 #include "collection_servo.h"
 #include "limit_switch.h"
 #include "colour_sensor.h"
 #include "gate_servo.h"
 #include "display.h"
+#include "imu.h"
+#include "bluetooth_2.h"
+
  
 // Constants
 #define TICK_FREQUENCY_HZ 1000
 
-#define STATE_MACHINE_FREQUENCY_HZ 100
-#define DRIVE_SENSORS_FREQUENCY_HZ 10
+#define STATE_MACHINE_FREQUENCY_HZ 10
+#define DRIVE_SENSORS_FREQUENCY_HZ 100
 #define LIMIT_SWITCH_FREQUENCY_HZ 10
 #define COLOUR_SENSOR_FREQUENCY_HZ 10
 #define DISPLAY_FREQUENCY_HZ 10
+#define IMU_FREQUENCY_HZ 100
+#define BLUETOOTH_2_FREQUENCY_HZ 10
 
 #define STATE_MACHINE_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define DRIVE_SENSORS_PERIOD_TICKS (TICK_FREQUENCY_HZ/STATE_MACHINE_FREQUENCY_HZ)
 #define LIMIT_SWITCH_PERIOD_TICKS (TICK_FREQUENCY_HZ/LIMIT_SWITCH_FREQUENCY_HZ)
 #define COLOUR_SENSOR_PERIOD_TICKS (TICK_FREQUENCY_HZ/COLOUR_SENSOR_FREQUENCY_HZ)
 #define DISPLAY_PERIOD_TICKS (TICK_FREQUENCY_HZ/DISPLAY_FREQUENCY_HZ)
-
-
+#define IMU_PERIOD_TICKS (TICK_FREQUENCY_HZ/IMU_FREQUENCY_HZ)
+#define BLUETOOTH_2_PERIOD_TICKS (TICK_FREQUENCY_HZ/BLUETOOTH_2_FREQUENCY_HZ)
 
 // Change millis to get tick
 #define getTick millis
@@ -45,6 +47,8 @@ static uint checkDriveSensorsNextRun;
 static uint limitSwitchNextRun;
 static uint colourSensorNextRun;
 static uint displayNextRun;
+static uint imuNextRun;
+static uint bluetooth2NextRun;
 unsigned long loopEnd = 0;
 
 // Define switch 3 button
@@ -53,8 +57,6 @@ bool startButton = false;
 bool schedulerStarted = false;
 
 void setup() {
-
-
 
   // Set initial tick
   unsigned long currentTick = getTick();
@@ -65,17 +67,19 @@ void setup() {
   limitSwitchNextRun = currentTick + LIMIT_SWITCH_PERIOD_TICKS;
   colourSensorNextRun = currentTick + COLOUR_SENSOR_PERIOD_TICKS;
   displayNextRun = currentTick + DISPLAY_PERIOD_TICKS;
+  imuNextRun = currentTick + IMU_PERIOD_TICKS;
+  bluetooth2NextRun = currentTick + BLUETOOTH_2_PERIOD_TICKS; 
   
   // Initialize modules
-  initLED();
   initVL53Module();
   initDriveMotor();
   initCollectionServo();
-  // initLimitSwitch();
   initColourSensor();
   gateServoInit();
   initNav();
   displayInit();
+  imuInit();
+  bluetooth2Init();
 }
 
 void loop() {
@@ -111,10 +115,20 @@ void loop() {
       displayNextRun += DISPLAY_PERIOD_TICKS;
     }
 
+    if (currentTick > imuNextRun) {
+      imuUpdate();
+      imuNextRun += IMU_PERIOD_TICKS;
+    }
+
+    if (currentTick > bluetooth2NextRun) {
+      bluetooth2Task();
+      bluetooth2NextRun += BLUETOOTH_2_PERIOD_TICKS;
+    }
+
     if (currentTick > stateMachineNextRun) {
       stateMachineExecute();
       // unsigned long t1 = getTick();
-      // Serial.print("State Machine Update duration (ms): ");
+      // Serial.print("State Machine Update duration (ms): ");s
       // Serial.println(t1 - currentTick);
       stateMachineNextRun += STATE_MACHINE_PERIOD_TICKS;
     }
@@ -136,18 +150,18 @@ void loop() {
 // void setup() {
 //   // put your setup code here, to run once:
 
-//   myServoA.attach(32); // Attach the servo to pin 0
-//   // myServoB.attach(1); // Attach the servo to pin 1
+//   myServoA.attach(0); // Attach the servo to pin 0
+//   myServoB.attach(1); // Attach the servo to pin 1
 // }
 
 // void loop() {
 //   // put your main code here, to run repeatedly:
-//   myServoA.writeMicroseconds(2300); // Set the servo to 90 degrees
-//   // myServoB.writeMicroseconds(1050); // Set the servo to 90 degrees
-//   delay(5000);        // Wait for a second
-//   myServoA.writeMicroseconds(200);  // Set the servo to 0 degrees
-//   // myServoB.writeMicroseconds(1950);  // Set the servo to 0 degrees
-//   delay(5000);        // Wait for a second
+//   myServoA.writeMicroseconds(1990); // Set the servo to 90 degrees
+//   myServoB.writeMicroseconds(1990); // Set the servo to 90 degrees
+//   delay(2000);        // Wait for a second
+//   myServoA.writeMicroseconds(1500);  // Set the servo to 0 degrees
+//   myServoB.writeMicroseconds(1500);  // Set the servo to 0 degrees
+//   delay(2500);        // Wait for a second
 // }
 
 // #include "Arduino.h"
@@ -159,5 +173,21 @@ void loop() {
 // void loop() {
 //   int sensorValue = digitalRead(21); // Read the value from the sensor
 //   Serial.println(sensorValue); // Print the value to the Serial Monitor
+//   delay(100); // Wait for 100 milliseconds before reading again
+// }
+
+// #include "Arduino.h"
+
+// #define NAVIGATION_SWITCH_PIN 14 // Change to your desired pin number
+
+// void setup() {
+//   // put your setup code here, to run once:
+//   pinMode(NAVIGATION_SWITCH_PIN, INPUT_PULLUP);
+// }
+
+// void loop() {
+//   // put your main code here, to run repeatedly:
+//   int pinState = digitalRead(NAVIGATION_SWITCH_PIN);
+//   Serial.println(pinState); // Print the value to the Serial Monitor
 //   delay(100); // Wait for 100 milliseconds before reading again
 // }

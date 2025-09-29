@@ -67,7 +67,7 @@ void setup() {
   displayNextRun = currentTick + DISPLAY_PERIOD_TICKS;
   
   // Initialize modules
-  initLED();
+  // initLED();
   initVL53Module();
   initDriveMotor();
   initCollectionServo();
@@ -85,6 +85,7 @@ void loop() {
   // If button pressed once, latch scheduler on
   if (startButton == HIGH && !schedulerStarted) {
     schedulerStarted = true;
+    displayStart();
   }
 
   // Only run scheduler if it has been started
@@ -136,16 +137,16 @@ void loop() {
 // void setup() {
 //   // put your setup code here, to run once:
 
-//   myServoA.attach(32); // Attach the servo to pin 0
+//   myServoA.attach(33); // Attach the servo to pin 0
 //   // myServoB.attach(1); // Attach the servo to pin 1
 // }
 
 // void loop() {
 //   // put your main code here, to run repeatedly:
-//   myServoA.writeMicroseconds(2300); // Set the servo to 90 degrees
+//   myServoA.writeMicroseconds(0); // Set the servo to 90 degrees
 //   // myServoB.writeMicroseconds(1050); // Set the servo to 90 degrees
 //   delay(5000);        // Wait for a second
-//   myServoA.writeMicroseconds(200);  // Set the servo to 0 degrees
+//   myServoA.writeMicroseconds(1400);  // Set the servo to 0 degrees
 //   // myServoB.writeMicroseconds(1950);  // Set the servo to 0 degrees
 //   delay(5000);        // Wait for a second
 // }

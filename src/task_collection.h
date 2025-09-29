@@ -14,6 +14,11 @@ typedef enum {
   FAKE_STAGE_DONE
 } FakeWeightStage;
 
+extern int collectedWeightCount;
+extern const int MAX_WEIGHT_COLLECTIONS;
+
+void resetCollectedWeightCounter();
+
 bool isHandleingWeightDone();
 
 void resetWeightHandling();

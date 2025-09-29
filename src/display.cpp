@@ -2,6 +2,7 @@
 #include <Adafruit_SSD1306.h>
 #include "display.h"
 #include "sensor.h"
+#include "task_navigation.h"
 
 #define SCREEN_WIDTH 128 // OLED display width, in pixels
 #define SCREEN_HEIGHT 64 // OLED display height, in pixels
@@ -31,6 +32,19 @@ void displayInit() {
   display.display();
 }
 
+void displayStart() {
+  display.clearDisplay();
+  
+
+  display.setTextSize(3);      // Normal 1:1 pixel scale
+  display.setTextColor(SSD1306_WHITE); // Draw white text
+  display.setCursor(0,0);     //
+  display.println(F("Starting..."));
+  // Show the display buffer on the screen. You MUST call display() after
+  // drawing commands to make them visible on screen!
+  display.display();
+}
+
 int getFrontDistance() {
   return sensorReading.rightMidSensor;
 }
@@ -47,29 +61,35 @@ void displayUpdate() {
   display.clearDisplay();
   
 
-  display.setTextSize(1);      // Normal 1:1 pixel scale
+  display.setTextSize(3);      // Normal 1:1 pixel scale
   display.setTextColor(SSD1306_WHITE); // Draw white text
   display.setCursor(0,0);     //
   // Show the display buffer on the screen. You MUST call display() after
   // drawing commands to make them visible on screen!
-  
+  bool weightDetected = getWeightDetected();
 
-  // Display static text
-  display.println(F("ENMT301 RoboCup"));
-  display.println(F("Distance Sensors:"));
+  if (weightDetected) {
+    display.println(F("Weight Detected!"));
+  } else {
+    display.println(F("No Weight"));
+  }
+
+  // // Display static text
+  // display.println(F("ENMT301 RoboCup"));
+  // display.println(F("Distance Sensors:"));
   
-  // Display distance sensor readings
-  display.print(F("Front: "));
-  display.print(getFrontDistance());
-  display.println(F(" mm"));
+  // // Display distance sensor readings
+  // display.print(F("Front: "));
+  // display.print(getFrontDistance());
+  // display.println(F(" mm"));
   
-  display.print(F("Left: "));
-  display.print(getLeftDistance());
-  display.println(F(" mm"));
+  // display.print(F("Left: "));
+  // display.print(getLeftDistance());
+  // display.println(F(" mm"));
   
-  display.print(F("Right: "));
-  display.print(getRightDistance());
-  display.println(F(" mm"));
+  // display.print(F("Right: "));
+  // display.print(getRightDistance());
+  // display.println(F(" mm"));
 
   // Update the display with all the drawn content
   display.display();

@@ -80,29 +80,29 @@ void set_led_green() {
     FastLED.show();
 }
 
-void updateLED() { 
-    bool weightDetected = getWeightDetected();
+// void updateLED() { 
+    //bool weightDetected = getWeightDetected();
 
-    if (!weightDetected) {
+   // if (!weightDetected) {
         // Chase green left to right
-        for (int i = 0; i < NUM_LEDS; i++) {
-			set_led_red();
+        //for (int i = 0; i < NUM_LEDS; i++) {
+			//set_led_red();
             // leds[i] = CRGB::Green;
             // FastLED.show();
             // leds[i] = CRGB::Black;  // clear for chase effect
-            delay(50);
-        }
-    } else {
+            //delay(50);
+       // }
+    //} else {
         // Chase red right to left
-        for (int i = NUM_LEDS - 1; i >= 0; i--) {
-			set_led_green();
+        //for (int i = NUM_LEDS - 1; i >= 0; i--) {
+			//set_led_green();
 			// leds[i] = CRGB::Red;
             // FastLED.show();
             // leds[i] = CRGB::Black;  // clear for chase effect
-            delay(50);
-        }
-    }
-}
+            //delay(50);
+       // }
+  //  }
+//}
 
 // #include <FastLED.h>
 

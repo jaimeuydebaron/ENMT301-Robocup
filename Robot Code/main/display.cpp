@@ -66,14 +66,14 @@ void displayUpdate() {
   display.setCursor(0,0);     //
   // Show the display buffer on the screen. You MUST call display() after
   // drawing commands to make them visible on screen!
-  bool weightDetected = getWeightDetected();
-  bool isTurning = getTurning();
-  
-  display.print(F("Weight: "));
-  display.println(weightDetected ? F("Y") : F("N"));
+  //bool weightDetected = getWeightDetected();
+  //bool isTurning = getTurning();
 
-  display.print(F("Turn: "));
-  display.println(isTurning ? F("Y") : F("N"));
+  //display.print(F("Weight: "));
+  //display.println(weightDetected ? F("Y") : F("N"));
+
+  //display.print(F("Turn: "));
+  //display.println(isTurning ? F("Y") : F("N"));
 
   // // Display static text
   // display.println(F("ENMT301 RoboCup"));

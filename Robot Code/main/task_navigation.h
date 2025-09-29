@@ -26,9 +26,6 @@ void resetNav();
 void updateNavigationState();
 
 // Wall following nav using left wall
-
-void weightDetection();
-
 void obstacleAvoidanceLeft();
 
 void wallFollowingLeft();
@@ -41,9 +38,5 @@ void wallFollowingRight();
 void performTurn(NavigationState direction, unsigned long durationMs);
 
 void handleNavigation();
-
-bool getWeightDetected();
-
-bool getTurning();
 
 #endif // TASK_NAVIGATION_H

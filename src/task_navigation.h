@@ -45,6 +45,12 @@ bool getWeightDetectedRight();
 
 bool getUsingWeightOverride();
 
+bool getInWeightMode();
+
+bool getObstacleAvoidanceMode();
+
+bool getWallFollowingMode();
+
 NavigationState getCurrentDriveState();
 
 #endif // TASK_NAVIGATION_H

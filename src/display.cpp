@@ -75,23 +75,31 @@ void displayUpdate() {
     display.println(F("INACTIVE"));
   }
 
-  NavigationState currentDriveState = getCurrentDriveState();
-
-  if (currentDriveState == STATE_FORWARD) {
+  NavigationState currentState = getCurrentDriveState();
+  if (currentState == STATE_FORWARD) {
     display.println(F("FWD"));
-  } else if (currentDriveState == STATE_FORWARD_LEFT) {
-    display.println(F("FWD LEFT"));
-  } else if (currentDriveState == STATE_FORWARD_RIGHT) {
-    display.println(F("FWD RIGHT"));
-  } else if (currentDriveState == STATE_TURN_LEFT) {
-    display.println(F("TURN LEFT"));
-  } else if (currentDriveState == STATE_TURN_RIGHT) {
-    display.println(F("TURN RIGHT"));
-  } else if (currentDriveState == STATE_REVERSE) {
-    display.println(F("REVERSE"));
+  } else if (currentState == STATE_FORWARD_LEFT) {
+    display.println(F("FWD L"));
+  } else if (currentState == STATE_FORWARD_RIGHT) {
+    display.println(F("FWD R"));
+  } else if (currentState == STATE_TURN_LEFT) {
+    display.println(F("TURN L"));
+  } else if (currentState == STATE_TURN_RIGHT) {
+    display.println(F("TURN R"));
+  } else if (currentState == STATE_REVERSE) {
+    display.println(F("REV"));
   } else {
-    display.println(F("UNKNOWN"));
+    display.println(F("ERR"));
   }
+
+  // bool obstacleAvoidance = getObstacleAvoidanceMode();
+  // bool wallFollowing = getWallFollowingMode();
+
+  // if (obstacleAvoidance) {
+  //   display.println(F("OBSTACLE"));
+  // } else if (wallFollowing) {
+  //   display.println(F("WALL FOL"));
+  // } 
 
   display.display();
 

@@ -74,6 +74,10 @@ weight_sensor_readings_t getWeightSensorReading() {
   return weightSensorReading;
 }
 
+sensor_readings_t getSensorReading() {
+  return sensorReading;
+}
+
 void VL53ModuleUpdate() {
   
   // uint8_t xshutPinsL0[8] = {3, 4, 2, 5};

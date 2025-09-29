@@ -1,49 +1,58 @@
 #include "task_navigation.h"
 #include "task_deposit.h"
-#include "task_collection.h"
 #include "drive_motor.h"
 #include "sensor.h"
 #include "led.h"
-#include "limit_switch.h"
+#include "task_collection.h"
 
+// ---------------------------
+// Navigation state variables
+// ---------------------------
 NavigationState currentDriveState = STATE_FORWARD;
 
+// Wall-following watchdog
 unsigned long lastWallDetectedTime;
+#define WATCHDOG_TIMEOUT 1500  
 
-#define NO_WALL_TIMEOUT 1500 // 1 second
+// Wall detection thresholds
+#define WALL_DETECTION_UPPER_THRESHOLD 400
+#define WALL_DETECTION_LOWER_THRESHOLD 100
 
-#define WALL_DETECTION_UPPER_THRESHOLD 300
-#define WALL_DETECTION_LOWER_THRESHOLD 200
-
-#define DIFFERENTIAL_SENSOR_THRESHOLD 400
-#define DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD 350
-
-#define WEIGHT_TRIGGER_HOLD_MS         200   // must stay true this long before we trigger
-#define WEIGHT_RETRIGGER_COOLDOWN_MS  1000   // wait this long after any weight action
-
-#define STABILITY_TICK_THRESHOLD 200
-
+// ---------------------------
+// Timed turn system
+// ---------------------------
 unsigned long turnStartTime = 0;
 unsigned long duration = 0;
 bool isTurning = false;
+#define STANDARD_TURN_TIME 500
 
-int leftError = 0;
-int rightError = 0;
-int bottomError = 0;
+// --- Forward watchdog after weight detection ---
+unsigned long weightForwardStart = 0;
+#define WEIGHT_FORWARD_TIMEOUT 3000  // 3 seconds
 
-bool looksLikeWeight = false;
 
-// Timer variables for condition stability (500+ ticks)
-unsigned long conditionStartTick = 0;
-bool conditionStable = false;
-int lastConditionType = 0; // 0=none, 1=left, 2=right, 3=middle
+// ---------------------------
+// Weight detection system
+// ---------------------------
+bool weightDetectedLeft = false;
+bool weightDetectedRight = false;
+bool inWeightMode = false;
+#define WEIGHT_DETECTION_THRESHOLD 150  
+#define WEIGHT_DISTANCE_UPPER_THRESHOLD 500
+#define WEIGHT_DISTANCE_LOWER_THRESHOLD 200
 
-unsigned long weightCondStartMs = 0;   // when the trigger condition first became true
-bool weightCondLatched = false;
-unsigned long lastWeightActionMs = 0;  // when we last executed a weight turn/forward
+// Weight override system
+bool isWeightOverride = false;
+unsigned long weightOverrideStart = 0;
+unsigned long weightOverrideDuration = 0;
+NavigationState weightDriveState = STATE_FORWARD;
+bool usingWeightOverride = false;
 
+// ---------------------------
+// Init / Reset
+// ---------------------------
 void initNav() {
-  lastWallDetectedTime = millis();
+    lastWallDetectedTime = millis();
 }
 
 void resetNav() {
@@ -52,186 +61,132 @@ void resetNav() {
     turnStartTime = 0;
     duration = 0;
     isTurning = false;
-    
-    // Reset weight detection timer variables
-    conditionStartTick = 0;
-    conditionStable = false;
-    lastConditionType = 0;
-
-        // NEW
-    weightCondStartMs = 0;
-    weightCondLatched = false;
-    lastWeightActionMs = 0;
+    isWeightOverride = false;
 }
 
+// ---------------------------
+// Accessors for detection flags
+// ---------------------------
+bool getWeightDetectedLeft() {
+    return weightDetectedLeft;
+}   
 
+bool getWeightDetectedRight() {
+    return weightDetectedRight;
+}
 
-// Update the navigation state based on obstacle sensor info
+bool getUsingWeightOverride() {
+    return usingWeightOverride;
+}
+
+NavigationState getCurrentDriveState() {
+    return currentDriveState;
+}
+
+// ---------------------------
+// Trigger weight override
+// ---------------------------
+void triggerWeightOverride(NavigationState direction, unsigned long durationMs) {
+    isWeightOverride = true;
+    weightOverrideStart = millis();
+    weightOverrideDuration = durationMs;
+    weightDriveState = direction;
+}
+
+// ---------------------------
+// Update navigation state (wall + obstacle logic)
+// ---------------------------
 void updateNavigationState() {
-    // resetLED();
+    obstacle_info_t obstacleInfo = getObstacleInfo();
+    weight_sensor_readings_t sensorReading = getWeightSensorReading();
     
-    leftError = abs(weightSensorReading.topLeftSensor - weightSensorReading.bottomLeftSensor);
-    rightError = abs(weightSensorReading.topRightSensor - weightSensorReading.bottomRightSensor);
+    // --- Weight detection check ---
+    weightDetectedRight = abs(sensorReading.topRightSensor - sensorReading.bottomRightSensor) > WEIGHT_DETECTION_THRESHOLD && 
+                        sensorReading.bottomRightSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD && sensorReading.bottomRightSensor > WEIGHT_DISTANCE_LOWER_THRESHOLD;
+    weightDetectedLeft = abs(sensorReading.topLeftSensor  - sensorReading.bottomLeftSensor)  > WEIGHT_DETECTION_THRESHOLD &&
+                        sensorReading.bottomLeftSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD && sensorReading.bottomLeftSensor > WEIGHT_DISTANCE_LOWER_THRESHOLD;
 
-    looksLikeWeight =
-    ((leftError  > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomLeftSensor  < DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD) ||
-        (rightError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomRightSensor < DIFFERENTIAL_SENSOR_DISTANCE_THRESHOLD)) && (collectedWeightCount < MAX_WEIGHT_COLLECTIONS);
-
-    unsigned long nowMs = millis();
-    bool inCooldown = (nowMs - lastWeightActionMs) < WEIGHT_RETRIGGER_COOLDOWN_MS;
-
-    // Don’t trigger while turning or during cooldown
-    if (!isTurning && !inCooldown && looksLikeWeight) {
-        if (!weightCondLatched) {
-            weightCondLatched = true;
-            weightCondStartMs = nowMs;        // start hold timer
+    if (weightDetectedLeft || weightDetectedRight) {
+        Serial.print("\n WEIGHT DETECTED: TRUE");
+        if (weightDetectedLeft) {
+            triggerWeightOverride(STATE_TURN_LEFT, 400);
+        } else if (weightDetectedRight) {
+            triggerWeightOverride(STATE_TURN_RIGHT, 400);
         }
-        if ((nowMs - weightCondStartMs) >= WEIGHT_TRIGGER_HOLD_MS) {
-            // condition held long enough → do one detection, then stop
-            weightCondLatched = false;
-            weightDetection();
-            Serial.print("\nleftError: ");  Serial.print(leftError);
-            Serial.print(" rightError: ");  Serial.print(rightError);
-            return;
-        }
+        inWeightMode = true;
+        return; // Skip wall/obstacle logic
     } else {
-        // condition went false OR we’re turning OR cooldown active → reset hold
-        weightCondLatched = false;
+        Serial.print("\n WEIGHT DETECTED: FALSE");
     }
 
+    // --- Wall following logic ---
     if (returnBaseCount % 2 == 0) {
         if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
             wallFollowingLeft();
-            // Serial.print("\nNOT FOLLOWING WEIGHTS");
         } else {
             obstacleAvoidanceLeft();
-            // Serial.print("\nNOT FOLLOWING WEIGHTS");
         }
     } else {
         if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
             wallFollowingRight();
-            // Serial.print("\nNOT FOLLOWING WEIGHTS");
         } else {
             obstacleAvoidanceRight();
-            // Serial.print("\nNOT FOLLOWING WEIGHTS");
-        }
-    }
-    // Serial.print("\nWALL SENSING: TRUE");
-}
-
-bool getWeightDetected() {
-    return looksLikeWeight;
-}   
-
-void weightDetection() {
-    // Calculate current sensor difference
-    bottomError = abs(weightSensorReading.bottomLeftSensor - weightSensorReading.bottomRightSensor);
-    Serial.print("\nbottomError: "); Serial.print(bottomError);
-    
-    // Determine current condition type
-    int currentCondition = 0; // 0=none, 1=left, 2=right, 3=middle
-    
-    if (bottomError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomLeftSensor > weightSensorReading.bottomRightSensor) {
-        currentCondition = 2; // Right side weight
-    } else if (bottomError > DIFFERENTIAL_SENSOR_THRESHOLD && weightSensorReading.bottomLeftSensor < weightSensorReading.bottomRightSensor) {
-        currentCondition = 1; // Left side weight
-    } else if (bottomError <= DIFFERENTIAL_SENSOR_THRESHOLD) {
-        currentCondition = 3; // Middle weight
-    }
-    
-    unsigned long currentTick = millis();
-    
-    // Check if condition has changed
-    if (currentCondition != lastConditionType) {
-        // Condition changed, reset stability tracking
-        conditionStartTick = currentTick;
-        conditionStable = false;
-        lastConditionType = currentCondition;
-        Serial.print("\nCondition changed, resetting tick counter");
-        return;
-    }
-    
-    // Same condition - check if it's been stable long enough
-    if (currentCondition != 0 && !conditionStable) {
-        unsigned long ticksElapsed = currentTick - conditionStartTick;
-        
-        if (ticksElapsed > STABILITY_TICK_THRESHOLD) {
-            conditionStable = true;
-            Serial.print("\nCondition stable for "); Serial.print(ticksElapsed); Serial.print(" ticks, executing action");
-            
-            // Execute the appropriate action based on stable condition
-            switch (currentCondition) {
-                case 1: // Left
-                    performTurn(STATE_TURN_LEFT, 500);
-                    lastWeightActionMs = millis();
-                    Serial.print("\nWEIGHT DETECTED: LEFT");
-                    break;
-                case 2: // Right
-                    performTurn(STATE_TURN_RIGHT, 500);
-                    lastWeightActionMs = millis();
-                    Serial.print("\nWEIGHT DETECTED: RIGHT");
-                    break;
-                case 3: // Middle
-                    performTurn(STATE_FORWARD, 1000);
-                    lastWeightActionMs = millis();
-                    Serial.print("\nWEIGHT DETECTED: MIDDLE");
-                    break;
-            }
-        } else {
-            Serial.print("\nWaiting for stability: ");
-            Serial.print(ticksElapsed);
-            Serial.print("/");
-            Serial.print(STABILITY_TICK_THRESHOLD);
-            Serial.print(" ticks");
         }
     }
 }
 
+// ---------------------------
+// Obstacle Avoidance - Left
+// ---------------------------
 void obstacleAvoidanceLeft() {
     if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
-        currentDriveState = STATE_TURN_RIGHT;
+        performTurn(STATE_TURN_RIGHT, STANDARD_TURN_TIME);
     } else if (!obstacleInfo.obstacleMidLeft && obstacleInfo.obstacleMidRight) {
         currentDriveState = STATE_TURN_LEFT;
     } else {
         if (!obstacleInfo.obstacleRight) {
-            performTurn(STATE_TURN_RIGHT, 500);
+            performTurn(STATE_TURN_RIGHT, STANDARD_TURN_TIME);
         } else if (!obstacleInfo.obstacleLeft && obstacleInfo.obstacleRight) {
-            performTurn(STATE_TURN_LEFT, 500);
+            performTurn(STATE_TURN_LEFT, STANDARD_TURN_TIME);
         } else {
-            performTurn(STATE_TURN_RIGHT, 800);
+            performTurn(STATE_TURN_RIGHT, STANDARD_TURN_TIME);
         }
     }
 }
 
+// ---------------------------
+// Wall Following - Left
+// ---------------------------
 void wallFollowingLeft() {
     if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
         || sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
         || sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD 
         || sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD) {
-      lastWallDetectedTime = millis();
-    }
-
-    if (millis() - lastWallDetectedTime >= NO_WALL_TIMEOUT) {
-        // Serial.print("\nWALL SENSING: FALSE");
-        performTurn(STATE_TURN_LEFT, 500);
         lastWallDetectedTime = millis();
     }
-    else {
+
+    if (millis() - lastWallDetectedTime >= WATCHDOG_TIMEOUT) {
+        performTurn(STATE_TURN_LEFT, 600);
+        lastWallDetectedTime = millis();
+    } else {
         if (obstacleInfo.obstacleRight) {
             currentDriveState = STATE_FORWARD_LEFT;
         } else {
             if (sensorReading.leftSensor > WALL_DETECTION_UPPER_THRESHOLD) {
                 currentDriveState = STATE_FORWARD_LEFT;
-                } else if (sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD && 
-                    sensorReading.leftSensor > WALL_DETECTION_LOWER_THRESHOLD) {
-                    currentDriveState = STATE_FORWARD;
-                } else if (sensorReading.leftSensor < WALL_DETECTION_LOWER_THRESHOLD) {
-                    currentDriveState = STATE_FORWARD_RIGHT;
-                }
+            } else if (sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD && 
+                       sensorReading.leftSensor > WALL_DETECTION_LOWER_THRESHOLD) {
+                currentDriveState = STATE_FORWARD;
+            } else if (sensorReading.leftSensor < WALL_DETECTION_LOWER_THRESHOLD) {
+                currentDriveState = STATE_FORWARD_RIGHT;
+            }
         }
     }
-} 
+}
 
+// ---------------------------
+// Obstacle Avoidance - Right
+// ---------------------------
 void obstacleAvoidanceRight() {
     if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
         currentDriveState = STATE_TURN_RIGHT;
@@ -239,15 +194,18 @@ void obstacleAvoidanceRight() {
         currentDriveState = STATE_TURN_LEFT;
     } else {
         if (!obstacleInfo.obstacleLeft) {
-            performTurn(STATE_TURN_LEFT, 500);
+            performTurn(STATE_TURN_LEFT, STANDARD_TURN_TIME);
         } else if (!obstacleInfo.obstacleRight && obstacleInfo.obstacleLeft) {
-            performTurn(STATE_TURN_RIGHT, 500);
+            performTurn(STATE_TURN_RIGHT, STANDARD_TURN_TIME);
         } else {
-            performTurn(STATE_TURN_LEFT, 800);
+            performTurn(STATE_TURN_LEFT, STANDARD_TURN_TIME);
         }
     }
 }
 
+// ---------------------------
+// Wall Following - Right
+// ---------------------------
 void wallFollowingRight() {
     if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
         || sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD 
@@ -256,71 +214,98 @@ void wallFollowingRight() {
         lastWallDetectedTime = millis();
     }
 
-    if (millis() - lastWallDetectedTime >= NO_WALL_TIMEOUT) {
-        currentDriveState = STATE_TURN_RIGHT;
-        // Serial.print("\nWALL SENSING: FALSE");
-        performTurn(STATE_TURN_RIGHT, 500);
+    if (millis() - lastWallDetectedTime >= WATCHDOG_TIMEOUT) {
+        performTurn(STATE_TURN_RIGHT, 600);
         lastWallDetectedTime = millis();
     } else {
-        if (obstacleInfo.obstacleLeft){
+        if (obstacleInfo.obstacleLeft) {
             currentDriveState = STATE_FORWARD_RIGHT;
         } else {
             if (sensorReading.rightSensor > WALL_DETECTION_UPPER_THRESHOLD) {
-            currentDriveState = STATE_FORWARD_RIGHT;
+                currentDriveState = STATE_FORWARD_RIGHT;
             } else if (sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD  
-                && sensorReading.rightSensor > WALL_DETECTION_LOWER_THRESHOLD) {
+                       && sensorReading.rightSensor > WALL_DETECTION_LOWER_THRESHOLD) {
                 currentDriveState = STATE_FORWARD; 
             } else if (sensorReading.rightSensor < WALL_DETECTION_LOWER_THRESHOLD) {
                 currentDriveState = STATE_FORWARD_LEFT;
             }
         }
     }
-} 
+}
 
-// Perform Turn without using 
+// ---------------------------
+// Perform a timed turn
+// ---------------------------
 void performTurn(NavigationState direction, unsigned long durationMs) {
     if (!isTurning) {
         turnStartTime = millis();
         currentDriveState = direction;
         duration = durationMs;
         isTurning = true;
-    } else if (millis() - turnStartTime >= durationMs) {
-        isTurning = false;  // Done turning  
+    } else {
+        if (millis() - turnStartTime >= durationMs) {
+            isTurning = false;
+        }
     }
 }
 
-// Perform action based on the current navigation state
+// ---------------------------
+// Handle Navigation
+// ---------------------------
 void handleNavigation() {
-    if (isTurning) {
-        // Continue turn until timeout finishes
-      performTurn(currentDriveState, (turnStartTime + duration) - millis());  // duration doesn't matter here
-    } else {
-        updateNavigationState(); // Only update if not turning
+    // --- Priority 0: Weight override (small initial turn) ---
+    if (isWeightOverride) {
+        usingWeightOverride = true;
+        if (millis() - weightOverrideStart >= weightOverrideDuration) {
+            isWeightOverride = false;
+        } else {
+            currentDriveState = weightDriveState;
+        }
     }
+
+    // --- Priority 1: Weight mode driving ---
+    else if (inWeightMode) {
+        bool weightCollected = getWeightCollectedFlag();
+        if (weightCollected || (!weightDetectedLeft && !weightDetectedRight)) {
+            inWeightMode = false;
+            resetNav(); // back to normal
+        } else {
+            usingWeightOverride = true;
+
+            if (currentDriveState != STATE_FORWARD) {
+                currentDriveState = STATE_FORWARD;
+                weightForwardStart = millis();  // Start watchdog when we first enter forward
+            }
+
+            // --- Check timeout ---
+            if (millis() - weightForwardStart >= WEIGHT_FORWARD_TIMEOUT) {
+                Serial.println("⚠️ Forward watchdog timeout — exiting weight mode");
+                inWeightMode = false;
+                resetNav();  // Force back to normal navigation
+            }
+        }
+    }   
+
+    // --- Priority 2: Timed turn ---
+    else if (isTurning) {
+        usingWeightOverride = false;
+        performTurn(currentDriveState, duration);
+    }
+
+    // --- Priority 3: Normal navigation ---
+    else {
+        usingWeightOverride = false;
+        updateNavigationState();
+    }
+
+    // --- Motor control always runs ---
     switch (currentDriveState) {
-        case STATE_FORWARD:
-            driveForward();
-            Serial.print("\n DRIVE: FORWARD");
-            break;
-        case STATE_FORWARD_LEFT:
-            driveForwardLeft();
-            Serial.print("\n DRIVE: FRONT LEFT");
-            break;
-        case STATE_FORWARD_RIGHT:
-            driveForwardRight();
-            Serial.print("\n DRIVE: FRONT RIGHT");
-            break;
-        case STATE_TURN_LEFT:
-            turnLeft();
-            Serial.print("\n DRIVE: LEFT");
-            break;
-        case STATE_TURN_RIGHT:
-            turnRight();
-            Serial.print("\n DRIVE: RIGHT");
-            break;
-        case STATE_REVERSE:
-            driveBackward();
-            Serial.print("\n DRIVE: BACK");
-            break;
+        case STATE_FORWARD:        driveForward(); break;
+        case STATE_FORWARD_LEFT:   driveForwardLeft(); break;
+        case STATE_FORWARD_RIGHT:  driveForwardRight(); break;
+        case STATE_TURN_LEFT:      turnLeft(); break;
+        case STATE_TURN_RIGHT:     turnRight(); break;
+        case STATE_REVERSE:        driveBackward(); break;
     }
 }
+

@@ -33,6 +33,10 @@ extern sensor_readings_t sensorReading;
 extern weight_sensor_readings_t weightSensorReading;
 // Function declarations
 
+obstacle_info_t getObstacleInfo();
+
+weight_sensor_readings_t getWeightSensorReading();
+
 void initVL53Module();
 
 void VL53ModuleUpdate();

@@ -23,6 +23,8 @@ bool isHandleingWeightDone();
 
 void resetWeightHandling();
 
+bool getWeightCollectedFlag();
+
 bool handleRealWeight();
 
 bool handleFakeWeight();

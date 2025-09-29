@@ -16,6 +16,8 @@ bool isHandlingWeight = false;
 
 bool weightHandled = false;
 
+bool weightCollected = false; // Flag to indicate if a real weight has been collected
+
 int collectedWeightCount = 0;  // Global counter
 const int MAX_WEIGHT_COLLECTIONS = 2;
 
@@ -30,6 +32,7 @@ void resetWeightHandling() {
   isHandlingWeight = false;
   weightHandled = false; // If you have an UNKNOWN or default value
   actionStartTime = 0;
+  weightCollected = false; // Reset the flag
 }
 
 
@@ -156,6 +159,7 @@ void handleWeightCollection() {
 
       if (currentWeightType == REAL_WEIGHT) {
           collectedWeightCount++;
+          weightCollected = true;
           Serial.print("Total collected: ");
           Serial.println(collectedWeightCount);
       }
@@ -166,6 +170,10 @@ void handleWeightCollection() {
 
   }
 
+}
+
+bool getWeightCollectedFlag() {
+  return weightCollected;
 }
 
 void resetCollectedWeightCounter() {

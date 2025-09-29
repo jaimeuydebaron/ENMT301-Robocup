@@ -32,19 +32,6 @@ void displayInit() {
   display.display();
 }
 
-void displayStart() {
-  display.clearDisplay();
-  
-
-  display.setTextSize(3);      // Normal 1:1 pixel scale
-  display.setTextColor(SSD1306_WHITE); // Draw white text
-  display.setCursor(0,0);     //
-  display.println(F("Starting..."));
-  // Show the display buffer on the screen. You MUST call display() after
-  // drawing commands to make them visible on screen!
-  display.display();
-}
-
 int getFrontDistance() {
   return sensorReading.rightMidSensor;
 }
@@ -61,18 +48,52 @@ void displayUpdate() {
   display.clearDisplay();
   
 
-  display.setTextSize(3);      // Normal 1:1 pixel scale
+  display.setTextSize(2);      // Normal 1:1 pixel scale
   display.setTextColor(SSD1306_WHITE); // Draw white text
   display.setCursor(0,0);     //
   // Show the display buffer on the screen. You MUST call display() after
   // drawing commands to make them visible on screen!
-  bool weightDetected = getWeightDetected();
+  
+  bool weightLeft = getWeightDetectedLeft();
+  bool weightRight = getWeightDetectedRight();
+  bool usingWeightOverride = getUsingWeightOverride();
 
-  if (weightDetected) {
-    display.println(F("Weight Detected!"));
+  display.println(F("WEIGHT ID"));
+  if (weightLeft && weightRight) {
+    display.println(F("BOTH"));
+  } else if (weightLeft) {
+    display.println(F("LEFT"));
+  } else if (weightRight) {
+    display.println(F("RIGHT"));
   } else {
-    display.println(F("No Weight"));
+    display.println(F("NONE"));
   }
+
+  if (usingWeightOverride) {
+    display.println(F("ACTIVE"));
+  } else {
+    display.println(F("INACTIVE"));
+  }
+
+  NavigationState currentDriveState = getCurrentDriveState();
+
+  if (currentDriveState == STATE_FORWARD) {
+    display.println(F("FWD"));
+  } else if (currentDriveState == STATE_FORWARD_LEFT) {
+    display.println(F("FWD LEFT"));
+  } else if (currentDriveState == STATE_FORWARD_RIGHT) {
+    display.println(F("FWD RIGHT"));
+  } else if (currentDriveState == STATE_TURN_LEFT) {
+    display.println(F("TURN LEFT"));
+  } else if (currentDriveState == STATE_TURN_RIGHT) {
+    display.println(F("TURN RIGHT"));
+  } else if (currentDriveState == STATE_REVERSE) {
+    display.println(F("REVERSE"));
+  } else {
+    display.println(F("UNKNOWN"));
+  }
+
+  display.display();
 
   // // Display static text
   // display.println(F("ENMT301 RoboCup"));
@@ -91,6 +112,6 @@ void displayUpdate() {
   // display.print(getRightDistance());
   // display.println(F(" mm"));
 
-  // Update the display with all the drawn content
-  display.display();
+  // // Update the display with all the drawn content
+  // display.display();
 }

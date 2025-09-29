@@ -60,7 +60,7 @@ void obstacleAvoidanceLeft() {
         } else if (!obstacleInfo.obstacleLeft && obstacleInfo.obstacleRight) {
             performTurn(STATE_TURN_LEFT, 500);
         } else {
-            performTurn(STATE_TURN_RIGHT, 1000);
+            performTurn(STATE_TURN_RIGHT, 500);
         }
     }
 }
@@ -105,7 +105,7 @@ void obstacleAvoidanceRight() {
         } else if (!obstacleInfo.obstacleRight && obstacleInfo.obstacleLeft) {
             performTurn(STATE_TURN_RIGHT, 500);
         } else {
-            performTurn(STATE_TURN_LEFT, 1000);
+            performTurn(STATE_TURN_LEFT, 500);
         }
     }
 }

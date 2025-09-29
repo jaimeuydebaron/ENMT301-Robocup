@@ -19,6 +19,8 @@ extern const int MAX_WEIGHT_COLLECTIONS;
 
 void resetCollectedWeightCounter();
 
+int getCurrentWeightCount();
+
 bool isHandleingWeightDone();
 
 void resetWeightHandling();

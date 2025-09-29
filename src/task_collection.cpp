@@ -38,6 +38,11 @@ void resetWeightHandling() {
     weightCollected = false; // Reset flag
 }
 
+// Getter function for weight count
+int getCurrentWeightCount() {
+    return collectedWeightCount;
+}
+
 // Handle collection of a real weight
 bool handleRealWeight() {
     switch (realStage) {

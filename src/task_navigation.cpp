@@ -4,12 +4,16 @@
 #include "sensor.h"
 #include "task_collection.h"
 #include "imu.h"
+#include "Arduino.h"
 
+// ---------------------------
 // Navigation state variables
-NavigationState currentDriveState = STATE_FORWARD;
+// ---------------------------
+drive_state_t currentDriveState = STATE_FORWARD;
 extern obstacle_info_t obstacleInfo;
 extern weight_sensor_readings_t weightSensorReading;
 extern sensor_readings_t sensorReading;
+navigation_state_t currentNavigationState = STATE_WALL_FOLLOW_LEFT;
 
 // Wall-following watchdog
 unsigned long lastWallDetectedTime;
@@ -27,7 +31,7 @@ bool isTurning = false;
 #define SHORT_TURN_TIME 200
 #define LONG_TURN_TIME 600
 #define SUPA_LONG_TURN_TIME 1000
-#define TURN_AROUND_TIME 1200
+#define TURN_AROUND_TIME 2000
 
 // Forward watchdog after weight detection
 unsigned long weightForwardStart = 0;
@@ -45,7 +49,7 @@ bool inWeightMode = false;
 bool isWeightOverride = false;
 unsigned long weightOverrideStart = 0;
 unsigned long weightOverrideDuration = 0;
-NavigationState weightDriveState = STATE_FORWARD;
+drive_state_t weightDriveState = STATE_FORWARD;
 bool usingWeightOverride = false;
 
 // Weight detection confirmation system
@@ -57,12 +61,22 @@ bool weightDetectionActive = false;
 bool obstacleAvoidanceMode = false;
 bool wallFollowingMode = false;
 
+// Add new infinite loop prevention system
+unsigned long lastTurnTime = 0;
+unsigned long turnCount = 0;
+#define INFINITE_LOOP_TIMEOUT 10000 // 5 seconds of repeated turning
+#define MAX_TURNS_IN_PERIOD 3 // Max turns allowed in the timeout period
+
+// ---------------------------
 // Initialize navigation
+// ---------------------------
 void initNav() {
     lastWallDetectedTime = millis(); // Set initial wall detection timestamp
 }
 
+// ---------------------------
 // Reset navigation state
+// ---------------------------
 void resetNav() {
     currentDriveState = STATE_FORWARD;
     lastWallDetectedTime = millis();
@@ -70,41 +84,72 @@ void resetNav() {
     duration = 0;
     isTurning = false;
     isWeightOverride = false;
+    usingWeightOverride = false;
+    inWeightMode = false;
+    // Reset infinite loop prevention
+    lastTurnTime = 0;
+    turnCount = 0;
 }
 
-// Accessors for detection flags
+// ---------------------------
+// Accessors
+// ---------------------------
 bool getWeightDetectedLeft() { return weightDetectedLeft; }
 bool getWeightDetectedRight() { return weightDetectedRight; }
 bool getUsingWeightOverride() { return usingWeightOverride; }
 bool getInWeightMode() { return inWeightMode; }
 bool getObstacleAvoidanceMode() { return obstacleAvoidanceMode; }
 bool getWallFollowingMode() { return wallFollowingMode; }
-NavigationState getCurrentDriveState() { return currentDriveState; }
+navigation_state_t getCurrentNavigationState() { return currentNavigationState; }
+drive_state_t getCurrentDriveState() { return currentDriveState; }
+int getTurnCount() { return turnCount; }
 
-// Trigger weight override turn
-void triggerWeightOverride(NavigationState direction, unsigned long durationMs) {
+// ---------------------------
+// Weight override trigger
+// ---------------------------
+void triggerWeightOverride(drive_state_t direction, unsigned long durationMs) {
     isWeightOverride = true;
     weightOverrideStart = millis();
     weightOverrideDuration = durationMs;
     weightDriveState = direction;
 }
 
-// Update navigation state using sensors
-void updateNavigationState() {
-    obstacleInfo = getObstacleInfo(); // Read obstacle sensors
-    weightSensorReading = getWeightSensorReading(); // Read weight sensors
-    sensorReading = getSensorReading(); // Read wall sensors
-    
-    // Weight detection logic
-    weightDetectedRight = abs(weightSensorReading.topRightSensor - weightSensorReading.bottomRightSensor) > WEIGHT_DETECTION_THRESHOLD &&
-                        weightSensorReading.bottomRightSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD;
-    weightDetectedLeft = abs(weightSensorReading.topLeftSensor - weightSensorReading.bottomLeftSensor) > WEIGHT_DETECTION_THRESHOLD &&
-                        weightSensorReading.bottomLeftSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD;
 
-    // Weight detection confirmation with sustained time
+
+// ---------------------------
+// Update navigation state
+// ---------------------------
+void updateNavigationState() {
+
+    Serial2.println(); // move to the next line after printing both
+    // Read sensors
+    obstacleInfo = getObstacleInfo();
+    weightSensorReading = getWeightSensorReading();
+    sensorReading = getSensorReading();
+
+    // ---------------------------
+    // Weight detection
+    // ---------------------------
+    if (abs(weightSensorReading.topRightSensor - weightSensorReading.bottomRightSensor) > WEIGHT_DETECTION_THRESHOLD &&
+        weightSensorReading.bottomRightSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD) {
+        weightDetectedRight = true;
+        currentNavigationState = STATE_WEIGHT_OVERRIDE_RIGHT;
+    } else {
+        weightDetectedRight = false;
+    }
+
+    if (abs(weightSensorReading.topLeftSensor - weightSensorReading.bottomLeftSensor) > WEIGHT_DETECTION_THRESHOLD &&
+        weightSensorReading.bottomLeftSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD) {
+        weightDetectedLeft = true;
+        currentNavigationState = STATE_WEIGHT_OVERRIDE_LEFT;
+    } else {
+        weightDetectedLeft = false;
+    }
+
+    // Weight confirmation timer
     if (weightDetectedLeft || weightDetectedRight) {
         if (!weightDetectionActive) {
-            weightDetectionActive = true; // Start timer for first detection
+            weightDetectionActive = true;
             weightDetectionStart = millis();
         }
 
@@ -113,143 +158,218 @@ void updateNavigationState() {
 
             if (weightDetectedLeft) {
                 triggerWeightOverride(STATE_TURN_LEFT, SUPA_LONG_TURN_TIME);
-                // Serial2.println(" WEIGHT LEFT\r\n");
+                currentNavigationState = STATE_WEIGHT_OVERRIDE_LEFT;
             } else if (weightDetectedRight) {
                 triggerWeightOverride(STATE_TURN_RIGHT, SUPA_LONG_TURN_TIME);
-                // Serial2.println(" WEIGHT RIGHT\r\n");
+                currentNavigationState = STATE_WEIGHT_OVERRIDE_RIGHT;
             }
-            
+
             inWeightMode = true;
-            return; // Skip normal navigation while in weight mode
+            return; // Skip normal navigation while handling weight
         }
     } else {
-        weightDetectionActive = false; // Reset if weight no longer detected
-        // Serial2.println("No weight\r\n");
+        weightDetectionActive = false; // Reset if no weight
     }
-
-    // Wall following vs obstacle avoidance logic
+     // Wall following vs obstacle avoidance logic
     if (returnBaseCount % 2 == 0) {
         if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
             wallFollowingLeft();
-            wallFollowingMode = true;
-            obstacleAvoidanceMode = false;
+            currentNavigationState = STATE_WALL_FOLLOW_LEFT;
         } else {
             obstacleAvoidanceLeft();
-            wallFollowingMode = false;
-            obstacleAvoidanceMode = true;
+            currentNavigationState = STATE_OBSTACLE_AVOIDANCE_LEFT;
         }
     } else {
         if (!obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
             wallFollowingRight();
-            wallFollowingMode = true;
-            obstacleAvoidanceMode = false;
+            currentNavigationState = STATE_WALL_FOLLOW_RIGHT;
         } else {
             obstacleAvoidanceRight();
-            wallFollowingMode = false;
-            obstacleAvoidanceMode = true;
+            currentNavigationState = STATE_OBSTACLE_AVOIDANCE_RIGHT;
         }
     }
 }
 
-// Obstacle avoidance left logic
-void obstacleAvoidanceLeft() {
-    if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
-    else if (!obstacleInfo.obstacleMidLeft && obstacleInfo.obstacleMidRight) performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
-    else if (!obstacleInfo.obstacleRight) performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
-    else if (!obstacleInfo.obstacleLeft && obstacleInfo.obstacleRight) performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
-    else performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
-}
 
-// Wall following left logic
+// ---------------------------
+// Wall following left
+// ---------------------------
 void wallFollowingLeft() {
-    if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD || sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD ||
-        sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD || sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD) {
-        lastWallDetectedTime = millis(); // Reset wall timeout if wall detected
+    bool wallDetected = false;
+    
+    if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD ||
+        sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD ||
+        sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD ||
+        sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD) {
+        lastWallDetectedTime = millis();
+        wallDetected = true;
     }
 
-    if (millis() - lastWallDetectedTime >= NO_WALL_TIMEOUT) {
-        performTurn(STATE_TURN_LEFT, LONG_TURN_TIME); // Turn if no wall detected
+    if (!wallDetected && (millis() - lastWallDetectedTime >= NO_WALL_TIMEOUT)) {
+        // Check for infinite loop prevention
+        unsigned long currentTime = millis();
+        
+        // Reset turn count if enough time has passed
+        if (currentTime - lastTurnTime > INFINITE_LOOP_TIMEOUT) {
+            turnCount = 0;
+        }
+        
+        // If we've turned too many times recently, do a 180-degree turn instead
+        if (turnCount >= MAX_TURNS_IN_PERIOD) {
+            currentNavigationState = STATE_CORRECTION;
+            performTurn(STATE_FULL_FORWARD, TURN_AROUND_TIME);
+            turnCount = 0; // Reset counter after big turn
+            lastTurnTime = currentTime;
+        } else {
+            performTurn(STATE_TURN_LEFT, LONG_TURN_TIME);
+            turnCount++;
+            lastTurnTime = currentTime;
+        }
+        
         lastWallDetectedTime = millis();
     } else {
-        if (obstacleInfo.obstacleRight) currentDriveState = STATE_FORWARD_LEFT;
-        else if (sensorReading.leftSensor > WALL_DETECTION_UPPER_THRESHOLD) currentDriveState = STATE_FORWARD_LEFT;
-        else if (sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD && sensorReading.leftSensor > WALL_DETECTION_LOWER_THRESHOLD) currentDriveState = STATE_FORWARD;
-        else if (sensorReading.leftSensor < WALL_DETECTION_LOWER_THRESHOLD) currentDriveState = STATE_FORWARD_RIGHT;
+        if (obstacleInfo.obstacleRight) {
+            currentDriveState = STATE_FORWARD_LEFT;
+        } else if (sensorReading.leftSensor > WALL_DETECTION_UPPER_THRESHOLD) {
+            currentDriveState = STATE_FORWARD_LEFT;
+        } else if (sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD &&
+                   sensorReading.leftSensor > WALL_DETECTION_LOWER_THRESHOLD) {
+            currentDriveState = STATE_FORWARD;
+        } else if (sensorReading.leftSensor < WALL_DETECTION_LOWER_THRESHOLD) {
+            currentDriveState = STATE_FORWARD_RIGHT;
+        }
     }
 }
 
-// Obstacle avoidance right logic
-void obstacleAvoidanceRight() {
-    if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
-    else if (!obstacleInfo.obstacleMidLeft && obstacleInfo.obstacleMidRight) performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
-    else if (!obstacleInfo.obstacleLeft) performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
-    else if (!obstacleInfo.obstacleRight && obstacleInfo.obstacleLeft) performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
-    else performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
-}
-
-// Wall following right logic
+// ---------------------------
+// Wall following right
+// ---------------------------
 void wallFollowingRight() {
-    if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD || sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD ||
-        sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD || sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD) {
-        lastWallDetectedTime = millis(); // Reset wall timeout if wall detected
+    bool wallDetected = false;
+    
+    if (sensorReading.leftMidSensor < WALL_DETECTION_UPPER_THRESHOLD ||
+        sensorReading.rightMidSensor < WALL_DETECTION_UPPER_THRESHOLD ||
+        sensorReading.leftSensor < WALL_DETECTION_UPPER_THRESHOLD ||
+        sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD) {
+        lastWallDetectedTime = millis();
+        wallDetected = true;
     }
 
-    if (millis() - lastWallDetectedTime >= NO_WALL_TIMEOUT) {
-        performTurn(STATE_TURN_RIGHT, LONG_TURN_TIME); // Turn if no wall detected
+    if (!wallDetected && (millis() - lastWallDetectedTime >= NO_WALL_TIMEOUT)) {
+        // Check for infinite loop prevention
+        unsigned long currentTime = millis();
+        
+        // Reset turn count if enough time has passed
+        if (currentTime - lastTurnTime > INFINITE_LOOP_TIMEOUT) {
+            turnCount = 0;
+        }
+        
+        // If we've turned too many times recently, do a 180-degree turn instead
+        if (turnCount >= MAX_TURNS_IN_PERIOD) {
+            currentNavigationState = STATE_CORRECTION;
+            performTurn(STATE_FULL_FORWARD, TURN_AROUND_TIME);
+            turnCount = 0; // Reset counter after big turn
+            lastTurnTime = currentTime;
+        } else {
+            performTurn(STATE_TURN_RIGHT, LONG_TURN_TIME);
+            turnCount++;
+            lastTurnTime = currentTime;
+        }
+        
         lastWallDetectedTime = millis();
     } else {
-        if (obstacleInfo.obstacleLeft) currentDriveState = STATE_FORWARD_RIGHT;
-        else if (sensorReading.rightSensor > WALL_DETECTION_UPPER_THRESHOLD) currentDriveState = STATE_FORWARD_RIGHT;
-        else if (sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD && sensorReading.rightSensor > WALL_DETECTION_LOWER_THRESHOLD) currentDriveState = STATE_FORWARD;
-        else if (sensorReading.rightSensor < WALL_DETECTION_LOWER_THRESHOLD) currentDriveState = STATE_FORWARD_LEFT;
+        if (obstacleInfo.obstacleLeft) {
+            currentDriveState = STATE_FORWARD_RIGHT;
+        } else if (sensorReading.rightSensor > WALL_DETECTION_UPPER_THRESHOLD) {
+            currentDriveState = STATE_FORWARD_RIGHT;
+        } else if (sensorReading.rightSensor < WALL_DETECTION_UPPER_THRESHOLD &&
+                   sensorReading.rightSensor > WALL_DETECTION_LOWER_THRESHOLD) {
+            currentDriveState = STATE_FORWARD;
+        } else if (sensorReading.rightSensor < WALL_DETECTION_LOWER_THRESHOLD) {
+            currentDriveState = STATE_FORWARD_LEFT;
+        }
     }
 }
 
-// Perform a timed turn
-void performTurn(NavigationState direction, unsigned long durationMs) {
+// ---------------------------
+// Obstacle avoidance left
+// ---------------------------
+void obstacleAvoidanceLeft() {
+    if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
+        performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
+    } else if (!obstacleInfo.obstacleMidLeft && obstacleInfo.obstacleMidRight) {
+        performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
+    } else if (!obstacleInfo.obstacleRight) {
+        performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
+    } else if (!obstacleInfo.obstacleLeft && obstacleInfo.obstacleRight) {
+        performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
+    } else {
+        performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
+    }
+}
+
+// ---------------------------
+// Obstacle avoidance right
+// ---------------------------
+void obstacleAvoidanceRight() {
+    if (obstacleInfo.obstacleMidLeft && !obstacleInfo.obstacleMidRight) {
+        performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
+    } else if (!obstacleInfo.obstacleMidLeft && obstacleInfo.obstacleMidRight) {
+        performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
+    } else if (!obstacleInfo.obstacleLeft) {
+        performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
+    } else if (!obstacleInfo.obstacleRight && obstacleInfo.obstacleLeft) {
+        performTurn(STATE_TURN_RIGHT, SHORT_TURN_TIME);
+    } else {
+        performTurn(STATE_TURN_LEFT, SHORT_TURN_TIME);
+    }
+}
+
+// ---------------------------
+// Perform timed turn
+// ---------------------------
+void performTurn(drive_state_t direction, unsigned long durationMs) {
     if (!isTurning) {
-        turnStartTime = millis(); // Start turn timer
+        turnStartTime = millis();
         currentDriveState = direction;
         duration = durationMs;
         isTurning = true;
     } else {
-        if (millis() - turnStartTime >= durationMs) isTurning = false; // End turn if duration passed
+        if (millis() - turnStartTime >= duration) {
+            isTurning = false; // End turn
+        }
     }
 }
 
-// Handle navigation logic and control motors
+// ---------------------------
+// Handle navigation and motors
+// ---------------------------
 void handleNavigation() {
-
-    // --- Priority 0: Weight override (small initial turn) ---
+    // --- Priority 0: Weight override ---
     if (isWeightOverride) {
-        usingWeightOverride = true;  // Indicate we are currently using weight override
+        usingWeightOverride = true;
         if (millis() - weightOverrideStart >= weightOverrideDuration) {
-            // Weight override expired
             isWeightOverride = false;
         } else {
-            // Continue turning in the override direction
             currentDriveState = weightDriveState;
         }
     }
 
-    // --- Priority 1: Weight mode driving (after detecting weight) ---
+    // --- Priority 1: Weight mode ---
     else if (inWeightMode) {
         bool weightCollected = getWeightCollectedFlag();
 
-        // Exit weight mode if weight has been collected or no weight detected
         if (weightCollected || (!weightDetectedLeft && !weightDetectedRight)) {
             inWeightMode = false;
-            resetNav();  // Reset navigation state machine
+            resetNav();
         } else {
             usingWeightOverride = true;
 
-            // Ensure robot moves forward while in weight mode
             if (currentDriveState != STATE_FORWARD) {
                 currentDriveState = STATE_FORWARD;
-                weightForwardStart = millis();  // Start forward watchdog
+                weightForwardStart = millis();
             }
 
-            // Forward watchdog: exit weight mode if stuck too long
             if (millis() - weightForwardStart >= WEIGHT_FORWARD_TIMEOUT) {
                 inWeightMode = false;
                 resetNav();
@@ -257,26 +377,28 @@ void handleNavigation() {
         }
     }
 
-    // --- Priority 2: Timed turn handling ---
+    // --- Priority 2: Timed turn ---
     else if (isTurning) {
         usingWeightOverride = false;
-        performTurn(currentDriveState, duration);  // Continue timed turn
+        performTurn(currentDriveState, duration);
     }
 
-    // --- Priority 3: Normal navigation (wall/obstacle logic) ---
+    // --- Priority 3: Normal navigation ---
     else {
         usingWeightOverride = false;
-        updateNavigationState();  // Update drive state based on sensors
+        updateNavigationState();
     }
 
-    // --- Motor control: execute action based on current drive state ---
+    // --- Motor control ---
     switch (currentDriveState) {
-        case STATE_FORWARD:        driveForward(); break;      // Move straight forward
-        case STATE_FORWARD_LEFT:   driveForwardLeft(); break;  // Curve slightly left
-        case STATE_FORWARD_RIGHT:  driveForwardRight(); break; // Curve slightly right
-        case STATE_TURN_LEFT:      turnLeft(); break;         // Rotate left in place
-        case STATE_TURN_RIGHT:     turnRight(); break;        // Rotate right in place
-        case STATE_REVERSE:        driveBackward(); break;    // Move backward
+        case STATE_FORWARD:        driveForward(); break;
+        case STATE_FULL_FORWARD:  driveFullForward(); break;
+        case STATE_FORWARD_LEFT:   driveForwardLeft(); break;
+        case STATE_FORWARD_RIGHT:  driveForwardRight(); break;
+        case STATE_TURN_LEFT:      turnLeft(); break;
+        case STATE_TURN_RIGHT:     turnRight(); break;
+        case STATE_FULL_TURN_LEFT:  fullTurnLeft(); break;
+        case STATE_FULL_TURN_RIGHT: fullTurnRight(); break;
+        case STATE_REVERSE:        driveBackward(); break;
     }
 }
-

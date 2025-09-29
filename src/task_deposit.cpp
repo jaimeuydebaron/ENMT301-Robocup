@@ -19,7 +19,7 @@ int returnBaseCount = 0;
 // Shake state variables
 static bool shakeForward = false;
 static unsigned long lastShakeTime = 0;
-static const unsigned long SHAKE_INTERVAL_MS = 100; // Time between shake nudges
+static const unsigned long SHAKE_INTERVAL_MS = 50; // Time between shake nudges
 
 // Dispose weight sequence
 void disposeWeight() {
@@ -34,7 +34,7 @@ void disposeWeight() {
             break;
 
         case WAITING:
-            performAction(WAITING, 3000, gateServoOpen); // Open gate
+            performAction(WAITING, 3500, gateServoOpen); // Open gate
             shakeMotors(); // Shake weight to encourage drop
             if (!actionInProgress) {
                 gateServoReset(); // Close gate after depositing

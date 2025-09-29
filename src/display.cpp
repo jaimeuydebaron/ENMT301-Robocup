@@ -54,43 +54,46 @@ void displayUpdate() {
   // Show the display buffer on the screen. You MUST call display() after
   // drawing commands to make them visible on screen!
   
-  bool weightLeft = getWeightDetectedLeft();
-  bool weightRight = getWeightDetectedRight();
-  bool usingWeightOverride = getUsingWeightOverride();
+  // bool weightLeft = getWeightDetectedLeft();
+  // bool weightRight = getWeightDetectedRight();
+  // bool usingWeightOverride = getUsingWeightOverride();
 
-  display.println(F("WEIGHT ID"));
-  if (weightLeft && weightRight) {
-    display.println(F("BOTH"));
-  } else if (weightLeft) {
-    display.println(F("LEFT"));
-  } else if (weightRight) {
-    display.println(F("RIGHT"));
-  } else {
-    display.println(F("NONE"));
-  }
+  // if (weightLeft && weightRight) {
+  //   display.println(F("BOTH"));
+  // } else if (weightLeft) {
+  //   display.println(F("LEFT"));
+  // } else if (weightRight) {
+  //   display.println(F("RIGHT"));
+  // } else {
+  //   display.println(F("NONE"));
+  // }
 
-  if (usingWeightOverride) {
-    display.println(F("ACTIVE"));
-  } else {
-    display.println(F("INACTIVE"));
-  }
+  // if (usingWeightOverride) {
+  //   display.println(F("ACTIVE"));
+  // } else {
+  //   display.println(F("INACTIVE"));
+  // }
 
-  NavigationState currentState = getCurrentDriveState();
-  if (currentState == STATE_FORWARD) {
-    display.println(F("FWD"));
-  } else if (currentState == STATE_FORWARD_LEFT) {
-    display.println(F("FWD L"));
-  } else if (currentState == STATE_FORWARD_RIGHT) {
-    display.println(F("FWD R"));
-  } else if (currentState == STATE_TURN_LEFT) {
-    display.println(F("TURN L"));
-  } else if (currentState == STATE_TURN_RIGHT) {
-    display.println(F("TURN R"));
-  } else if (currentState == STATE_REVERSE) {
-    display.println(F("REV"));
-  } else {
-    display.println(F("ERR"));
-  }
+  // drive_state_t currentState = getCurrentDriveState();
+  // if (currentState == STATE_FORWARD) {
+  //   display.println(F("FWD"));
+  // } else if (currentState == STATE_FORWARD_LEFT) {
+  //   display.println(F("FWD L"));
+  // } else if (currentState == STATE_FORWARD_RIGHT) {
+  //   display.println(F("FWD R"));
+  // } else if (currentState == STATE_TURN_LEFT) {
+  //   display.println(F("TURN L"));
+  // } else if (currentState == STATE_TURN_RIGHT) {
+  //   display.println(F("TURN R"));
+  // } else if (currentState == STATE_REVERSE) {
+  //   display.println(F("REV"));
+  // } else if (currentState == STATE_FULL_TURN_LEFT) {
+  //   display.println(F("FULL L"));
+  // } else if (currentState == STATE_FULL_TURN_RIGHT) {
+  //   display.println(F("FULL R")); 
+  // } else {
+  //   display.println(F("ERR"));
+  // }
 
   // bool obstacleAvoidance = getObstacleAvoidanceMode();
   // bool wallFollowing = getWallFollowingMode();
@@ -100,6 +103,30 @@ void displayUpdate() {
   // } else if (wallFollowing) {
   //   display.println(F("WALL FOL"));
   // } 
+
+  navigation_state_t currentNavState = getCurrentNavigationState();
+  if (currentNavState == STATE_WALL_FOLLOW_LEFT) {
+    display.println(F("WALL LEFT"));
+  } else if (currentNavState == STATE_WALL_FOLLOW_RIGHT) {
+    display.println(F("WALL RIGHT"));
+  } else if (currentNavState == STATE_OBSTACLE_AVOIDANCE_LEFT) {
+    display.println(F("OBSTACLE LEFT"));
+  } else if (currentNavState == STATE_OBSTACLE_AVOIDANCE_RIGHT) {
+    display.println(F("OBSTACLE RIGHT"));
+  } else if (currentNavState == STATE_WEIGHT_OVERRIDE_LEFT) {
+    display.println(F("WEIGHT LEFT"));
+  } else if (currentNavState == STATE_WEIGHT_OVERRIDE_RIGHT) {
+    display.println(F("WEIGHT RIGHT"));
+  } else if (currentNavState == STATE_TURN_AROUND) {
+    display.println(F("TURN AROUND"));
+  } else if (currentNavState == STATE_CORRECTION) {
+    display.println(F("CORRECTION"));
+  } else {
+    display.println(F("IDLE"));
+  }
+
+  display.println(F("Turn Cnt:"));
+  display.println(getTurnCount());
 
   display.display();
 

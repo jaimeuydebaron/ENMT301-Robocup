@@ -20,13 +20,13 @@ void initDriveMotor() {
 }
 
 void driveFullForward() {
-  rightMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
-  leftMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
+  rightMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
+  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
 }
 
 void driveFullBackward() {
-  rightMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
-  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
+  rightMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
+  leftMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
 }
 
 void driveForward() {
@@ -47,6 +47,16 @@ void turnRight() {
 void turnLeft() {
   rightMotor.writeMicroseconds(LVL4_SPEED_CLK_WISE);
   leftMotor.writeMicroseconds(LVL4_SPEED_CLK_WISE);
+}
+
+void fullTurnRight() {
+  rightMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
+  leftMotor.writeMicroseconds(FULL_SPEED_ANTCLK_WISE);
+} 
+
+void fullTurnLeft() {
+  rightMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
+  leftMotor.writeMicroseconds(FULL_SPEED_CLK_WISE);
 }
 
 void driveForwardLeft() {

@@ -17,7 +17,7 @@ navigation_state_t currentNavigationState = STATE_WALL_FOLLOW_LEFT;
 
 // Wall-following watchdog
 unsigned long lastWallDetectedTime;
-#define NO_WALL_TIMEOUT 1500 // Timeout if no wall detected
+#define NO_WALL_TIMEOUT 1000 // Timeout if no wall detected
 
 // Wall detection thresholds
 #define WALL_DETECTION_UPPER_THRESHOLD 400
@@ -43,7 +43,7 @@ bool weightDetectedRight = false;
 bool inWeightMode = false;
 #define WEIGHT_DETECTION_THRESHOLD 150 // Minimum difference to detect weight
 #define WEIGHT_DISTANCE_UPPER_THRESHOLD 300
-#define WEIGHT_DISTANCE_LOWER_THRESHOLD 50
+#define WEIGHT_DISTANCE_LOWER_THRESHOLD 30
 
 // Weight override system
 bool isWeightOverride = false;
@@ -145,7 +145,8 @@ void updateNavigationState() {
     // Weight detection
     // ---------------------------
     if (abs(weightSensorReading.topRightSensor - weightSensorReading.bottomRightSensor) > WEIGHT_DETECTION_THRESHOLD &&
-        weightSensorReading.bottomRightSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD) {
+        weightSensorReading.bottomRightSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD && 
+        weightSensorReading.bottomRightSensor > WEIGHT_DISTANCE_LOWER_THRESHOLD) {
         weightDetectedRight = true;
         currentNavigationState = STATE_WEIGHT_OVERRIDE_RIGHT;
     } else {
@@ -153,7 +154,8 @@ void updateNavigationState() {
     }
 
     if (abs(weightSensorReading.topLeftSensor - weightSensorReading.bottomLeftSensor) > WEIGHT_DETECTION_THRESHOLD &&
-        weightSensorReading.bottomLeftSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD) {
+        weightSensorReading.bottomLeftSensor < WEIGHT_DISTANCE_UPPER_THRESHOLD &&
+        weightSensorReading.bottomLeftSensor > WEIGHT_DISTANCE_LOWER_THRESHOLD) {
         weightDetectedLeft = true;
         currentNavigationState = STATE_WEIGHT_OVERRIDE_LEFT;
     } else {
@@ -412,6 +414,7 @@ void handleNavigation() {
 
             if (millis() - weightForwardStart >= WEIGHT_FORWARD_TIMEOUT) {
                 inWeightMode = false;
+                performTurn(STATE_REVERSE, STANDARD_TURN_TIME); // Reverse a bit before exiting weight mode
                 resetNav();
             }
         }

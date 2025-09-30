@@ -80,6 +80,7 @@ void stateMachineExecute() {
             break;
 
         case STATE_HOME_BASE: {
+            resetMaxWeightSystem();        // Reset max weight tracking system
             disposeWeight();                  // Deposit collected weights
             hasReturnBase = true;             // Mark base as returned
             if (currentDepositStage == CLOSING || returnBaseCount == 0) {

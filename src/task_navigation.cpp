@@ -74,6 +74,22 @@ unsigned long turnCount = 0;
 bool useLeftWallFollowing = true; // Default preference
 bool initialNavigationSet = false; // Track if initial navigation has been determined
 
+// Max weight count system
+int weightCollectedCount; // Assume this exists in task_collection.cpp
+#define MAX_WEIGHT_COUNT 2 // Maximum weights before turning around
+bool maxWeightTurnAroundExecuted = false; // Latch to ensure only one turn around
+bool returningToBaseAfterMaxWeight = false;
+
+// IMU watchdog system
+unsigned long lastIMUCheckTime = 0;
+float lastAcceleration = 0;
+bool imuWatchdogTriggered = false;
+#define IMU_CHECK_INTERVAL 100 // Check IMU every 500ms
+#define IMU_ACCELERATION_THRESHOLD 1.00 // Minimum acceleration threshold (m/s²)
+#define IMU_WATCHDOG_TIMEOUT 10000 // Time before triggering watchdog (ms)
+unsigned long lowAccelerationStart = 0;
+bool lowAccelerationDetected = false;
+
 // ---------------------------
 // Initialize navigation
 // ---------------------------
@@ -107,6 +123,15 @@ void resetNav() {
 }
 
 // ---------------------------
+// Reset max weight system when reaching home base
+// ---------------------------
+void resetMaxWeightSystem() {
+    maxWeightTurnAroundExecuted = false;
+    returningToBaseAfterMaxWeight = false;
+    Serial2.println("Max weight system reset - ready for new cycle");
+}
+
+// ---------------------------
 // Accessors
 // ---------------------------
 bool getWeightDetectedLeft() { return weightDetectedLeft; }
@@ -118,6 +143,9 @@ bool getWallFollowingMode() { return wallFollowingMode; }
 navigation_state_t getCurrentNavigationState() { return currentNavigationState; }
 drive_state_t getCurrentDriveState() { return currentDriveState; }
 int getTurnCount() { return turnCount; }
+bool getMaxWeightTurnAroundExecuted() { return maxWeightTurnAroundExecuted; }
+bool getReturningToBaseAfterMaxWeight() { return returningToBaseAfterMaxWeight; }
+bool getIMUWatchdogTriggered() { return imuWatchdogTriggered; }
 
 // ---------------------------
 // Weight override trigger
@@ -129,8 +157,6 @@ void triggerWeightOverride(drive_state_t direction, unsigned long durationMs) {
     weightDriveState = direction;
 }
 
-
-
 // ---------------------------
 // Update navigation state
 // ---------------------------
@@ -140,6 +166,49 @@ void updateNavigationState() {
     obstacleInfo = getObstacleInfo();
     weightSensorReading = getWeightSensorReading();
     sensorReading = getSensorReading();
+
+    // ---------------------------
+    // IMU Watchdog Check
+    // ---------------------------
+    if (millis() - lastIMUCheckTime >= IMU_CHECK_INTERVAL) {
+        float currentAcceleration = getAccelerationMagnitude();
+        
+        if (currentAcceleration < IMU_ACCELERATION_THRESHOLD) {
+            if (!lowAccelerationDetected) {
+                lowAccelerationDetected = true;
+                lowAccelerationStart = millis();
+            } else if (millis() - lowAccelerationStart >= IMU_WATCHDOG_TIMEOUT) {
+                // Trigger IMU watchdog - robot seems stuck
+                imuWatchdogTriggered = true;
+                performTurn(STATE_REVERSE, SUPA_LONG_TURN_TIME); // Reverse and turn
+                currentNavigationState = STATE_UNSTUCKING;
+                Serial2.println("IMU Watchdog triggered - turning around");
+                lowAccelerationDetected = false; // Reset
+                return; // Skip normal navigation this cycle
+            }
+        } else {
+            lowAccelerationDetected = false; // Reset if acceleration is normal
+            imuWatchdogTriggered = false;
+        }
+        
+        lastIMUCheckTime = millis();
+        lastAcceleration = currentAcceleration;
+    }
+
+    // ---------------------------
+    // Max Weight Count Check (with latch)
+    // ---------------------------
+    weightCollectedCount = getWeightCollectedCount(); // Get current weight count
+    if (weightCollectedCount >= MAX_WEIGHT_COUNT && !maxWeightTurnAroundExecuted) {
+        maxWeightTurnAroundExecuted = true; // Set latch - prevents multiple turn arounds
+        returningToBaseAfterMaxWeight = true;
+        // Flip navigation preference
+        useLeftWallFollowing = !useLeftWallFollowing;
+        performTurn(STATE_FULL_FORWARD, TURN_AROUND_TIME); // Turn around 180 degrees
+        Serial2.println("Max weight reached - executing one-time turn around");
+        currentNavigationState = STATE_RETURNING_TO_BASE;
+        return;
+    }
 
     // ---------------------------
     // Weight detection
@@ -170,7 +239,6 @@ void updateNavigationState() {
         }
 
         if (millis() - weightDetectionStart >= WEIGHT_CONFIRMATION_TIME) {
-            Serial.print("\n ✅ WEIGHT CONFIRMED: TRUE");
 
             if (weightDetectedLeft) {
                 triggerWeightOverride(STATE_TURN_LEFT, SUPA_LONG_TURN_TIME);
@@ -186,6 +254,7 @@ void updateNavigationState() {
     } else {
         weightDetectionActive = false; // Reset if no weight
     }
+    
     // ---------------------------
     // Dynamic navigation based on digital input and return count
     // ---------------------------
@@ -231,7 +300,6 @@ void updateNavigationState() {
         }
     }
 }
-
 
 // ---------------------------
 // Wall following left

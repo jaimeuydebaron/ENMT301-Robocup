@@ -22,7 +22,9 @@ typedef enum {
   STATE_WEIGHT_OVERRIDE_LEFT,
   STATE_WEIGHT_OVERRIDE_RIGHT,
   STATE_TURN_AROUND,
-  STATE_CORRECTION
+  STATE_CORRECTION,
+  STATE_RETURNING_TO_BASE,
+  STATE_UNSTUCKING
 } navigation_state_t;
 
 // Externally accessible current state variable
@@ -66,6 +68,8 @@ bool getObstacleAvoidanceMode();
 bool getWallFollowingMode();
 
 int getTurnCount();
+
+void resetMaxWeightSystem();
 
 navigation_state_t getCurrentNavigationState();
 

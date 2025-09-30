@@ -121,6 +121,10 @@ void displayUpdate() {
     display.println(F("TURN AROUND"));
   } else if (currentNavState == STATE_CORRECTION) {
     display.println(F("CORRECTION"));
+  } else if (currentNavState == STATE_RETURNING_TO_BASE) {
+    display.println(F("RETURNING"));
+  } else if (currentNavState == STATE_UNSTUCKING) {
+    display.println(F("UNSTUCKING"));
   } else {
     display.println(F("IDLE"));
   }

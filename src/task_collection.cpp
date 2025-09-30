@@ -168,6 +168,10 @@ bool getWeightCollectedFlag() {
     return weightCollected;
 }
 
+int getWeightCollectedCount() {
+    return collectedWeightCount; // or however you track the count
+}
+
 // Reset collected weight counter after shaking or other reset events
 void resetCollectedWeightCounter() {
     collectedWeightCount = 0;

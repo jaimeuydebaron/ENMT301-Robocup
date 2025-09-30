@@ -14,7 +14,6 @@ float accelBufferZ[ACCEL_FILTER_SIZE];
 int bufferIndex = 0;
 bool bufferFilled = false;
 
-
 // ---------------------------
 // Init
 // ---------------------------
@@ -34,8 +33,8 @@ void imuInit() {
 // ---------------------------
 int getHeading() {
   imuUpdate();
-  double xheading = orientationData.orientation.y; // Left and right for turning
-  double yheading = orientationData.orientation.x; // Up/down for ramp
+  double xheading = orientationData.orientation.y; // Up/down for ramp
+  double yheading = orientationData.orientation.x; // Left/right in general
   double zheading = orientationData.orientation.z;
 
   int xheadingDeg = (int)xheading;
@@ -53,9 +52,8 @@ int getHeading() {
   // Serial.print("Z Heading: ");
   // Serial.println(zheadingDeg);
 
-  return xheadingDeg;
+  return xheadingDeg; // x is for up down, left right is y
 }
-
 
 
 // ---------------------------
@@ -112,8 +110,14 @@ float getAccelerationMagnitude() {
           filteredY,
           filteredZ);
   Serial2.println(buffer);
-    return filteredMag;
-  }
+  return filteredMag;
+}
+
+// ---------------------------
+// Return values
+// ---------------------------
+
+
 
 // ---------------------------
 // Update orientation

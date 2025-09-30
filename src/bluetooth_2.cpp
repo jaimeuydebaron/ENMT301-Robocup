@@ -11,7 +11,7 @@ void bluetooth2Init() {
 
 void bluetooth2Task() {
 
-    Serial2.println("Bluetooth 2 Task Running");
+    // Serial2.println("Bluetooth 2 Task Running");
 
 
     // navigation_state_t currentNavState = getCurrentNavigationState();

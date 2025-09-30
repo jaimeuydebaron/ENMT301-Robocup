@@ -1,10 +1,19 @@
 #include "imu.h"
 #include <math.h>  // for sqrt() and round()
 
-uint16_t BNO055_SAMPLERATE_DELAY_MS = 100;
+uint16_t BNO055_SAMPLERATE_DELAY_MS = 10;
 Adafruit_BNO055 bno(55, 0x28, &Wire1);
 
 sensors_event_t orientationData;
+
+// Moving average filter configuration
+const int ACCEL_FILTER_SIZE = 25;  // Change this value to adjust filter size
+float accelBufferX[ACCEL_FILTER_SIZE];
+float accelBufferY[ACCEL_FILTER_SIZE];
+float accelBufferZ[ACCEL_FILTER_SIZE];
+int bufferIndex = 0;
+bool bufferFilled = false;
+
 
 // ---------------------------
 // Init
@@ -25,42 +34,86 @@ void imuInit() {
 // ---------------------------
 int getHeading() {
   imuUpdate();
-  double heading = orientationData.orientation.x;
+  double xheading = orientationData.orientation.y; // Left and right for turning
+  double yheading = orientationData.orientation.x; // Up/down for ramp
+  double zheading = orientationData.orientation.z;
 
-  int headingDeg = (int)round(heading);
-  headingDeg = (headingDeg % 360 + 360) % 360;
+  int xheadingDeg = (int)xheading;
+  int yheadingDeg = (int)yheading;
+  int zheadingDeg = (int)zheading;
 
-  return headingDeg;
+  xheadingDeg = (xheadingDeg % 360 + 360) % 360;
+  yheadingDeg = (yheadingDeg % 360 + 360) % 360;
+  zheadingDeg = (zheadingDeg % 360 + 360) % 360;
+
+  // Serial.print("X Heading: ");
+  // Serial.println(xheadingDeg);
+  // Serial.print("Y Heading: ");
+  // Serial.println(yheadingDeg);
+  // Serial.print("Z Heading: ");
+  // Serial.println(zheadingDeg);
+
+  return xheadingDeg;
 }
 
-// ---------------------------
-// Return linear acceleration (float values, m/s²)
-// ---------------------------
-AccelDataFloat getAcceleration() {
-  sensors_event_t accelData;
-  bno.getEvent(&accelData, Adafruit_BNO055::VECTOR_LINEARACCEL);
 
-  AccelDataFloat result;
-  result.x = accelData.acceleration.x;
-  result.y = accelData.acceleration.y;
-  result.z = accelData.acceleration.z;
-  return result;
-}
 
 // ---------------------------
-// Return acceleration magnitude (float, raw)
+// Return acceleration magnitude (float, filtered)
 // ---------------------------
 float getAccelerationMagnitude() {
-  AccelDataFloat acc = getAcceleration();
-  float mag = sqrt(acc.x * acc.x +
-                   acc.y * acc.y);
+  sensors_event_t accelData;
+  bno.getEvent(&accelData, Adafruit_BNO055::VECTOR_LINEARACCEL);
+  
+  // Add raw values to buffers
+  accelBufferX[bufferIndex] = accelData.acceleration.x;
+  accelBufferY[bufferIndex] = accelData.acceleration.y;
+  accelBufferZ[bufferIndex] = accelData.acceleration.z;
+  
+  bufferIndex = (bufferIndex + 1) % ACCEL_FILTER_SIZE;
+  
+  if (!bufferFilled && bufferIndex == 0) {
+    bufferFilled = true;
+  }
 
-  // optional debug
-  Serial2.print("Accel mag: ");
-  Serial2.println(mag, 3); // 3 decimal places
+  // Calculate moving averages for each axis
+  float sumX = 0, sumY = 0, sumZ = 0;
+  int count = bufferFilled ? ACCEL_FILTER_SIZE : bufferIndex;
+  
+  for (int i = 0; i < count; i++) {
+    sumX += accelBufferX[i];
+    sumY += accelBufferY[i];
+    sumZ += accelBufferZ[i];
+  }
+  
+  float filteredX = sumX / count;
+  float filteredY = sumY / count;
+  float filteredZ = sumZ / count;
+  
+  // Calculate magnitude from filtered components
+  float filteredMag = sqrt(filteredX * filteredX + 
+                          filteredY * filteredY + 
+                          filteredZ * filteredZ);
+  
+  // Calculate raw magnitude for comparison
+  float rawMag = sqrt(accelData.acceleration.x * accelData.acceleration.x +
+                     accelData.acceleration.y * accelData.acceleration.y +
+                     accelData.acceleration.z * accelData.acceleration.z);
 
-  return mag;
-}
+  char buffer[150];
+  snprintf(buffer, sizeof(buffer),
+          "Raw mag: %.3f | X: %.3f | Y: %.3f | Z: %.3f ||| Filtered mag: %.3f | X: %.3f | Y: %.3f | Z: %.3f",
+          rawMag,
+          accelData.acceleration.x,
+          accelData.acceleration.y,
+          accelData.acceleration.z,
+          filteredMag,
+          filteredX,
+          filteredY,
+          filteredZ);
+  Serial2.println(buffer);
+    return filteredMag;
+  }
 
 // ---------------------------
 // Update orientation

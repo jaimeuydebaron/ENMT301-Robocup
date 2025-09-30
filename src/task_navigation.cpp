@@ -35,7 +35,7 @@ bool isTurning = false;
 
 // Forward watchdog after weight detection
 unsigned long weightForwardStart = 0;
-#define WEIGHT_FORWARD_TIMEOUT 1500 // Forward timeout after weight detected
+#define WEIGHT_FORWARD_TIMEOUT 2500 // Forward timeout after weight detected
 
 // Weight detection system
 bool weightDetectedLeft = false;

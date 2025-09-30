@@ -117,6 +117,8 @@ void loop() {
 
     if (currentTick > imuNextRun) {
       imuUpdate();
+      getHeading();
+      getAccelerationMagnitude();
       imuNextRun += IMU_PERIOD_TICKS;
     }
 

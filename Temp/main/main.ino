@@ -1,21 +1,20 @@
 
 //main file
-#include "VL53Module.h"
+#include "sensor.h"
 #include "servo_moving.h"
+#include "drive_motor.h"
 
-VL53Module vl53;
 SixtyKGServo ServoSystem;
 
 
 void setup() {
   // put your setup code here, to run once:
-  vl53.begin();
-  ServoSystem.setupServoMoving();
+  initVL53Module();
+  initDriveMotor();
 }
 
 void loop() {
   // put your main code here, to run repeatedly:
-  vl53.update();
-  ServoSystem.loopServoMoving();
-
+  VL53ModuleUpdate();
+  driveForwardRight();
 }

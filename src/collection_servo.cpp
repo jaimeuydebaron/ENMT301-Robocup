@@ -1,6 +1,5 @@
 #include <Servo.h>
 #include "collection_servo.h"
-#include "led.h"
 
 Servo collectionServo;
 

@@ -22,6 +22,7 @@ extern int returnBaseCount;
 
 // Declare the functions
 void disposeWeight();
+void shakeMotors();
 void performAction(DepositStage stage, unsigned long durationMs, void (*actionFunc)());
 
 #endif

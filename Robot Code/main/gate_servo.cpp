@@ -4,7 +4,7 @@
 Servo gateServo;
 
 #define GATE_OPEN 200//position
-#define GATE_CLOSED 1750//position 
+#define GATE_CLOSED 2300//position 
 
 void gateServoInit() {
     gateServo.attach(32); 

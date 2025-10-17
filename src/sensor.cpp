@@ -2,7 +2,7 @@
 
 obstacle_info_t obstacleInfo = {false, false, false, false};
 sensor_readings_t sensorReading = {0, 0, 0, 0};
-int weightSensor;
+weight_sensor_readings_t weightSensorReading = {0, 0, 0, 0};
 
 // Constants
 static const byte SX1509_ADDRESS = 0x3F;
@@ -12,8 +12,8 @@ static const uint8_t VL53L0X_ADDRESS_START = 0x30;
 static const uint8_t VL53L1X_ADDRESS_START = 0x35;
 
 // Variables
-uint8_t xshutPinsL0[8] = {1, 6, 5, 2};
-uint8_t xshutPinsL1[8] = {0, 7, 3, 4};
+uint8_t xshutPinsL0[8] = {3, 4, 2, 5};
+uint8_t xshutPinsL1[8] = {0, 7, 1, 6};
 
 SX1509 drive_sensor_io;
 VL53L0X sensorsL0[sensorCountL0];
@@ -70,15 +70,29 @@ obstacle_info_t getObstacleInfo() {
   return obstacleInfo;
 }
 
-sensor_readings_t getSensorReadings() {
+weight_sensor_readings_t getWeightSensorReading() {
+  return weightSensorReading;
+}
+
+sensor_readings_t getSensorReading() {
   return sensorReading;
 }
 
 void VL53ModuleUpdate() {
+  
+  // uint8_t xshutPinsL0[8] = {3, 4, 2, 5};
+  // uint8_t xshutPinsL1[8] = {0, 7, 1, 6};
+
+
   sensorReading.rightSensor = sensorsL1[0].readRangeContinuousMillimeters();
-  sensorReading.rightMidSensor = sensorsL0[0].readRangeContinuousMillimeters();
-  sensorReading.leftMidSensor = sensorsL0[1].readRangeContinuousMillimeters();
+  sensorReading.rightMidSensor = sensorsL1[2].readRangeContinuousMillimeters();
+  sensorReading.leftMidSensor = sensorsL1[3].readRangeContinuousMillimeters();
   sensorReading.leftSensor = sensorsL1[1].readRangeContinuousMillimeters();
+
+  weightSensorReading.topRightSensor = sensorsL0[0].readRangeContinuousMillimeters();
+  weightSensorReading.topLeftSensor = sensorsL0[1].readRangeContinuousMillimeters();
+  weightSensorReading.bottomRightSensor = sensorsL0[2].readRangeContinuousMillimeters();
+  weightSensorReading.bottomLeftSensor = sensorsL0[3].readRangeContinuousMillimeters();
 
   // Serial.print("\nTRUE RIGHT: ");
   // Serial.print(sensorReading.rightSensor);
@@ -89,10 +103,16 @@ void VL53ModuleUpdate() {
   // Serial.print("\nTRUE LEFT: ");
   // Serial.println(sensorReading.leftSensor);
 
-  obstacleInfo.obstacleRight = (sensorReading.rightSensor < 400);
-  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 400);
-  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 400);
-  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 400);
+  obstacleInfo.obstacleRight = (sensorReading.rightSensor < 300);
+  obstacleInfo.obstacleMidRight = (sensorReading.rightMidSensor < 300);
+  obstacleInfo.obstacleMidLeft = (sensorReading.leftMidSensor < 300);
+  obstacleInfo.obstacleLeft = (sensorReading.leftSensor < 300);
+
+  // Serial.print("\nTOP RIGHT: "); Serial.print(weightSensorReading.topRightSensor);
+  // Serial.print(" TOP LEFT: "); Serial.print(weightSensorReading.topLeftSensor);
+  // Serial.print(" BOT RIGHT: "); Serial.print(weightSensorReading.bottomRightSensor);
+  // Serial.print(" BOT LEFT: "); Serial.println(weightSensorReading.bottomLeftSensor);
+
 
   // Serial.print("\nOBSTICALE_RIGHT: ");
   // Serial.print(obstacleInfo.obstacleRight);
@@ -102,4 +122,6 @@ void VL53ModuleUpdate() {
   // Serial.print(obstacleInfo.obstacleMidLeft);
   // Serial.print("\nOBSTICALE_LEFT: ");
   // Serial.print(obstacleInfo.obstacleLeft);
+
+
 }

@@ -32,6 +32,8 @@ extern obstacle_info_t obstacleInfo;
 extern sensor_readings_t sensorReading;
 extern weight_sensor_readings_t weightSensorReading;
 // Function declarations
+obstacle_info_t getObstacleInfo();
+sensor_readings_t getSensorReadings();
 
 obstacle_info_t getObstacleInfo();
 

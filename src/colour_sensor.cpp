@@ -56,11 +56,11 @@ void getColourSensor()
   currentColourReading.green = (int)g;
   currentColourReading.blue = (int)b;
   currentColourReading.clear = clear;
-  Serial.print("\n");
-  Serial.print("RED:\t"); Serial.print(currentColourReading.red, HEX);
-  Serial.print("\tGREEN:\t"); Serial.print(currentColourReading.green, HEX);
-  Serial.print("\tBLUE:\t"); Serial.print(currentColourReading.blue, HEX);
-  Serial.println();
+  // Serial.print("\n");
+  // Serial.print("RED:\t"); Serial.print(currentColourReading.red, HEX);
+  // Serial.print("\tGREEN:\t"); Serial.print(currentColourReading.green, HEX);
+  // Serial.print("\tBLUE:\t"); Serial.print(currentColourReading.blue, HEX);
+  // Serial.println();
 }
 
 bool isHomeBase(colour_sensor_reading_t baseReading) 
